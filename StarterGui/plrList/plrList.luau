@@ -194,6 +194,11 @@ local function getPlrId(plr:Player):string
 	return tostring(plr.UserId)
 end
 
+--- /mimic's name, else their own
+local function shownName(plr:Player):string
+	return plr:GetAttribute("n") or plr.DisplayName
+end
+
 
 local function onPlrChange()
 	local allPlrs = game.Players:GetPlayers()
@@ -215,7 +220,7 @@ local function onPlrChange()
 		else
 			local newUI:TextButton&{UIPadding:UIPadding, PlayerIcon:TextLabel, title:TextLabel, ping:TextLabel} = script.plr:Clone()
 			newUI.Name = getPlrId(plr)
-			newUI.Text = plr.DisplayName
+			newUI.Text = shownName(plr)
 			newUI.Visible = true
 			newUI.Parent = plrList
 			if plr == game.Players.LocalPlayer then
@@ -229,6 +234,10 @@ local function onPlrChange()
 			local conn
 
 			local function attChange(att: string)
+				if att == "n" then -- before the nil return: clearing it is the undo
+					newUI.Text = shownName(plr)
+					return
+				end
 				local value = plr:GetAttribute(att)
 				if value == nil then return end
 
@@ -292,7 +301,7 @@ local function onPlrChange()
 				end
 			end)
 			newUI.MouseLeave:Connect(function()
-				newUI.Text = plr.DisplayName
+				newUI.Text = shownName(plr)
 				newUI.UIPadding.PaddingLeft = UDim.new(0.2,0)
 				newUI.BackgroundTransparency = 1
 				

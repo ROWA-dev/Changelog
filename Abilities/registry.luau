@@ -71,6 +71,7 @@ local abilityList:list = {
 	[59] = manifold.Balance,
 	[60] = manifold.EarthStab,
 	[61] = manifold.Terralift,
+	[62] = manifold.RifleVolley,
 }
 table.freeze(abilityList)
 
@@ -228,6 +229,10 @@ local abilityMeta: {[ModuleScript]: meta} = {
 	[manifold.RPG] = {
 		desc = "One homing rocket. A parry redirects it to someone else.",
 		req = { creation = 4 }
+	},
+	[manifold.RifleVolley] = {
+		desc = "A wall of rifles rises around you, locks on and fires one after another.",
+		req = { creation = 6 },
 	},
 	[manifold.PaperBomb] = {
 		desc = "Four explosive kunai that stick and burn a fuse.",

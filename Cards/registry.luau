@@ -321,6 +321,13 @@ local cardList:clType = {
 			Or = { {mind = 1}, {dark = 1} } :: {Requirements.req}
 		},
 	},
+	[44] = {
+		name = "Second Heart",
+		desc = "once per life, the hit that would knock you down leaves you standing instead. executions still kill",
+		knobs = { secondHeart = 10 }, -- health you stay at. keep <= execute's 10: it runs after Damage, so higher blocks executions
+		req = { fortitude = 10, card = 14 }, -- Fortitude
+		tier = DraftTiers.ULTIMATE,
+	},
 }
 table.freeze(cardList)
 

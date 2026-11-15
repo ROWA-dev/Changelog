@@ -28,7 +28,7 @@ local DIVE = {
 	dmg      = 8,
 	stun     = 1,
 	posMult  = 2,
-	parryH   = -0.04,
+	--parryH   = -0.04,
 	onHit    = function(attack)
 		hitSfx(attack.enemyEntity.HRootPart, "SuffocationHit")
 	end,

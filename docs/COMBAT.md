@@ -253,11 +253,12 @@ A hit that would leave you at 5 health or less does not kill. You clamp to
 1 and hit the floor, pinned in a ragdoll, and everything is off until you
 get up: no attacking, no blocking, parrying or dodging, and no movement
 tech either -- dash, dash cancel, slide, crouch and sprint all refuse.
-Finishing you off is a second job: while down you have a separate 40 point
+Finishing you off is a second job: while down you have a separate 20 point
 pool, so chip damage counts but one more poke is not enough.
 You get up when health regen carries you back over 5, eight seconds at the
 default rate. So a knockdown is a tempo loss and a free window for
 everyone else, not a death.
+Second Heart (card 44) skips one knockdown per life, EarthStab's impale included.
 THE EXCEPTION: a weapon whose hit calls Modules/execute ignores the pool
 and kills outright, which is the point of carrying one.
 EarthStab too: a hit that would knock you kills you, impaled on its spike.
@@ -578,7 +579,7 @@ Listed so nobody "fixes" one without deciding it is a balance change.
     name, so that half of the release does nothing.
 ## 10. WHAT A KILL PAYS OUT
 HumObj/onDeath -> ProcessDmgRecord builds ONE `enemyLog` from the victim's
-dmgRecord (Class/HumObj/damageRecord, entries live 60s, weak keys; fed by resolveHit and HumObj:Damage(amt, source) for DoT), and
+dmgRecord (Class/HumObj/damageRecord, entries live 60s, weak keys; fed by resolveHit and HumObj:Damage(amt, source) for DoT; sides' intent per attempt by AttackClass.onAttackReturn), and
 everything reads that log:
     rating+K/D onDeath/processRating <- FIRST, before the webhook yields (a leaver saves next). novelCombatReview
     heal      the killers, by `myDmgToEnemy` (health pack, inline)

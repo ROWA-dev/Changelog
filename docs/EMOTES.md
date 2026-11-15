@@ -105,7 +105,9 @@ different: teardown paths, client-owned UI, and a saved loadout.
   unfinished game is kept 30s for that pair (Table's `saved`), colors
   included. Board parts are nodestroy-tagged: squares are CanQuery for the
   client's click raycast. The gui is Client + Ui (palette off the board's
-  squares, builders) + EndPanel (lazy).
+  squares, builders) + EndPanel (lazy). The engine is remote: Table POSTs the
+  game's uci moves to the Cynical17 API (Chess/Cynical.md, `CYNICAL_API_KEY` in `.env`); a failed
+  call ends the game as "engine error".
 
   The phone is an OS: `Apps` is the registry, buttons are GENERATED from it, and
   an app class is required on the tap that opens it and never sooner. Contract is

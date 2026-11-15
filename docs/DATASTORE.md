@@ -64,7 +64,7 @@ UNUSED (there is no session lock, see GOTCHAS).
    \- .loadedSlot : slotClass?     (the ONE decompressed slot in play)
       .loadedSlotId : number       (0 == none; `:IsSlotLoaded()`)
 
-Account-level stuff (elo/wins/loss/flags/keybinds) lives on PlrData.
+Account-level stuff (rating/wins/loss/flags/keybinds) lives on PlrData.
 Per-character stuff (inventory, hotbar, lvl/exp, baseStats, cards, lives)
 lives on the slot. `snap` {hp, mana, x, y, z, yaw, effects?} is parked by plrObj:snapChar on
 an out-of-combat unload and consumed by loadChar (a bad number is skipped; a bad spot or y < -40 loads at spawn); server-only, never in ToClient. An

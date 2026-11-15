@@ -12,6 +12,7 @@ Slash-command admin, all in ServerStorage. Only admins get anything: one cloned 
   loadRowaAdmin/PERMS                 the bitfield, the userId table, BRIDGE_USERS
   loadRowaAdmin/rowaAdmin             the cloned ScreenGui: Cmdr's console UI, baked as instances
   loadRowaAdmin/rowaAdmin/shared      the ONLY server+client shared code (cmdParse, fuzzySearch)
+  loadRowaAdmin/rowaAdmin/TopbarIcon  touch-only opener (`;`/`\` on keyboard), BuilderIcons `hammer-code`
   loadRowaAdmin/entityInspect         one serializer for /data AND the entity panel
 
 Started by ServerScriptService/Core. The Discord bridge (Init/SERVERS) also calls `loadCommand`.

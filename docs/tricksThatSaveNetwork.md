@@ -255,7 +255,7 @@ this fire per second per player". That question alone kills most designs.
 ### 17. Compress at the boundary, and only send the summary.
   Utils/ZstdUtil  +  PlrData/Slots.ToClient  +  Class/SparseBitSet
   S2C.SlotData is `ZstdUtil.compress(slot:ToClient())` -- JSON, then zstd
-  level 22. Slots:ToClient is a SUMMARY ONLY: name/lvl/xp/pts/elo/wins
+  level 22. Slots:ToClient is a SUMMARY ONLY: name/lvl/xp/pts/wins/loss
   per slot, keyed BY ID, with no seed, cards, inventory or stats. Those
   ride S2C.SlotData for the ONE slot actually loaded.
   Containers serialize array-of-pairs `{ {i, payload}, ... }` rather than

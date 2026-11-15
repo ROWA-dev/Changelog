@@ -52,6 +52,8 @@ export type myself = baseClass.myself & {
 	manaCostMult: number?,
 	-- LAZY card knob (Sure Footing), nil = 1: scales slows others put on me through :slow.
 	slowMult: number?,
+	-- LAZY card knob (Second Heart): health to stay standing at, spent by Damage on the hit that would knock you down.
+	secondHeart: number?,
 	canAtkThreshold: number,
 	_fakeAt: number?, -- start of its latest fake (a feint, a whiff): after a parry, sharedFeintWait holds its next hit back
 	_parryLandedAt: number?, -- its latest landed parry: FAKE counts from it (sharedFeintWait)
@@ -1084,6 +1086,9 @@ function module.Damage(self:myself&any, amt:number, source:any?)
 	if hum.Health - amt > KNOCK_HP or not self:canBeKnocked() then
 		return baseClass.Damage(self, amt)
 	end
+
+	local heart = self.secondHeart -- Second Heart: stay standing at it instead, once
+	if heart then self.secondHeart = nil hum.Health = heart return end
 
 	-- knocked down: pinned at 1, flat ragdoll (stopOnGround false, or the ground check releases them at once).
 	hum.Health = 1

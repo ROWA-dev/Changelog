@@ -35,9 +35,7 @@ function module.new(humObj):myself
 		local root = humObj.HRootPart
 		if root == nil then return end
 
-		local fx:ParticleEmitter = root:FindFirstChild("spliterguard") or script.spliterguard:Clone()
-		fx.Parent = root
-		fx:Emit(postureDmg)
+		fireVFX("splinterSparks", root, postureDmg)
 		
 		-- ignore me
 		local attacker = attack.myEntity

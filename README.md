@@ -1,12 +1,16 @@
-# i forgot i can do this.
-New Ability Terralift (for mobility and cuz its tuff asl. just lets u bite off 40 radius sphere off the ground and controll and fly while riding it.. does no damage)
+# creation
+new card Second Heart (just prevents u from being knocked once and sum health.. might change this)
 
-most status effects now carry a owner tag so bleed and fire keep people in combat and contribute to the dmg records (kill heal)
+new creation ability Rifle Volley (summon rifles and shoot a volley of bullets)
 
-Lightning the ability 0.1s bigger window
+RPG projectile now sticks and knocks back before exploding
 
-Sumiya Needle Second Hit removed so less endlag
+umbrage is abit easier to parry
 
-Planning on replacing elo with a more fitting stable rating system
+some new realistic spark effects on parry / splinterguard / gunshot hit wall etc
 
-Code cleanup less redundanc (range value instances in weapons removed, repeated flourish code unified with a base method)
+new admin command: mimic/nick
+
+new admin command from previos commit: watch (shows fps and ping inventory hotbar / pov)
+
+two admin commands just for content lol. maybe the watch il build in as a request to watch thing for everyone

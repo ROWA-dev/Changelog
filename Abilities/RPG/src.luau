@@ -17,7 +17,6 @@ function module.new(humObj:humObj):myself
 end
 
 local dmgUtils   = require(game.ServerScriptService.Utils.DmgUtils)
-local dmgFlag    = dmgUtils.dmgFlags
 local Projectile = require(game.ServerStorage.ROWA.Class.Projectile)
 local Targeting  = require(game.ServerStorage.ROWA.Modules.Targeting)
 local Destruction = require(game.ServerStorage.ROWA.Destruction_Stable.Destruction)
@@ -27,7 +26,7 @@ local hitSfx     = require(game.ServerStorage.ROWA.Modules.hitSfx)
 -- the payload.
 local ROCKET = {
 	weight   = dmgUtils.weighEnum.Heavy,
-	type     = dmgFlag.magic,
+	type     = dmgUtils.dmgFlags.magic,
 	dmg      = 26,
 	stun     = 1.6,
 	posMult  = 1,
@@ -35,11 +34,23 @@ local ROCKET = {
 	dodgeH   = 0.15,
 	parryH   = 0.1,
 	onHit    = function(attack)
-		hitSfx(attack.enemyEntity.HRootPart, "HardPunchHit")
+		hitSfx(attack.enemyEntity.HRootPart, "HardPunchHit", "grab")
 	end,
 }
 
+-- the stick-in: PROXIMITY's easy parry (the redirect window), plus a bite and a thud so landing it reads
+local CONTACT = table.clone(Projectile.PROXIMITY) :: any
+CONTACT.dmg = 5
+-- 200 posture: a guard it sticks in breaks (max 80), even halved by a feint. Vise's throw does the same.
+CONTACT.posMult = 40
+CONTACT.onHit = function(attack)
+	hitSfx(attack.enemyEntity.HRootPart, "HeavyHit")
+end
+table.freeze(CONTACT)
+
 local BLAST_RADIUS = 12
+-- !! == rocketProj's FUSE: how long a stuck rocket rides its victim before it goes off.
+local FUSE = 1
 -- !! tied to maxDistance so the two cannot drift: never acquire what it cannot reach.
 local TARGET_RANGE = 1200
 -- 0.4 rad (~23 deg), much tighter than the soft cone: score = angle * (dist/10), so a far target must be almost perfectly centred to beat a near one.
@@ -50,6 +61,15 @@ local function detonate(proj: any, pos: Vector3, _hitWorld: boolean)
 	local action = proj.action
 	if action == nil or action._humObj == nil then return end
 
+	-- stuck: it rides the limb through the shove; a limb gone mid-fuse blows where it stuck
+	local at = proj.stuckIn
+	if at then
+		local rel = at.CFrame:PointToObjectSpace(pos)
+		task.wait(FUSE)
+		if action._humObj == nil then return end
+		if at.Parent then pos = at.CFrame:PointToWorldSpace(rel) end
+	end
+
 	fireVFX("rocketBoom", pos)
 	-- r8 is the inscribed sphere of the 16^3 cut; velo is studs/SECOND, since proj.dir is only a unit heading
 	Destruction.Sphere(nil, pos + Vector3.new(0,4,0), 8, 4, proj.dir * 90)
@@ -57,9 +77,7 @@ local function detonate(proj: any, pos: Vector3, _hitWorld: boolean)
 	local _, hits = action:hitbox(
 		CFrame.new(pos), Vector3.one * (BLAST_RADIUS * 2), nil, true)
 
-	-- so you can hit yourself
-	local me = action._humObj
-	if me ~= nil then table.insert(hits, me) end
+	table.insert(hits, action._humObj) -- so you can hit yourself
 
 	for _, enemy in pairs(hits) do
 		local eroot = enemy.HRootPart
@@ -68,14 +86,10 @@ local function detonate(proj: any, pos: Vector3, _hitWorld: boolean)
 		local offset = eroot.Position - pos
 		if offset.Magnitude > BLAST_RADIUS then continue end
 
-		local dir = if offset.Magnitude > 0 then offset.Unit else proj.dir
+		-- the one it is stuck on is thrown on along the flight, not out from a limb
+		local dir = if offset.Magnitude > 0 and not (at and at.Parent == eroot.Parent) then offset.Unit else proj.dir
 		local attack = action:makeAtk(ROCKET, enemy, dir)
-		attack.knockback = action:knockback(
-			dir * 18 + Vector3.new(0, 8, 0),
-			0.1,
-			false,
-			-1
-		)
+		attack.knockback = action:knockback(dir * 18 + Vector3.new(0, 8, 0), 0.1, false, -1)
 		action:executeAttack(attack)
 
 		if attack:isHit() then
@@ -93,13 +107,17 @@ local ROCKET_CFG = table.freeze({
 	size        = Vector3.new(4, 4, 12),
 	-- a RATE, not a per-frame nudge, so it flies the same at 30 and 144fps.
 	steer       = 3.75,
-	dmgTbl      = Projectile.PROXIMITY, -- the explosion is the payload; the parryH is the redirect window
+	dmgTbl      = CONTACT,
+	-- the stuck shove: ~18 studs eased to a stop, clear of the blast. force*5 stays under knockBreakStuff's 60, so it never smashes walls.
+	knockbackForce = 16,
+	knockbackTime  = 0.7,
+	knockbackDecay = 0.7,
 	fxId        = "rocketProj",
 
 	onHit = function(proj, attack)
+		local eroot = attack.enemyEntity.HRootPart
 		-- THE PARRY REDIRECT: the rocket bounces off the parrier's facing and hunts whoever THEY were looking at.
 		if attack:isParried() then
-			local eroot = attack.enemyEntity.HRootPart
 			if eroot == nil then return end
 			-- parryDir blends the heading with the parrier's facing and handles the head-on case, where a raw blend would collapse and fire it at the sky.
 			local look = eroot.CFrame.LookVector
@@ -110,6 +128,12 @@ local ROCKET_CFG = table.freeze({
 			fireVFX("rocketDeflect", proj.pos, newDir)
 			-- !! the fourth argument is not cosmetic: HitboxQuery ignores the projectile's owner, so a rocket that re-acquires the original caster flies home and passes through them.
 			proj:deflect(newDir, newTarget, 0.15, attack.enemyEntity)
+			return
+		end
+
+		-- a body or a guard takes it: it sticks and goes off FUSE later, so point-blank no longer blows up its caster
+		if (attack:isHit() or attack:isBlocked()) and eroot then
+			proj:stickIn(attack.enemyEntity, eroot)
 			return
 		end
 
@@ -130,7 +154,7 @@ local function useFunc(this:myself)
 	local anim = this:PlayAnim(script.Punch, 0, 1, 1)
 
 	local rightArm = char:FindFirstChild("Right Arm")
-	fireVFX("rpgLauncher", rightArm, 1.4)
+	fireVFX("rpgLauncher", rightArm, 4.8) -- held ~4s after the shot
 
 	if this:feintWait(0.72) then
 		if anim then anim:Stop() end
