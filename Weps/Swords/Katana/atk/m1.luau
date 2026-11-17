@@ -1,25 +1,10 @@
 --!strict
-local wepBase = require(game.ServerStorage.ROWA.Weps.WepBase)
+local wepType = require(game.ServerStorage.ROWA.Weps.WepBase.types)
 local dmgConfig = require(script.Parent.Parent.dmgConfig)
 
-return function(this:wepBase.myself): wepBase.atkResult
-	local humObj = this._humObj
-	local function indicator()
-		this:indicateAtk()
-	end
-
-	return this.basicAtks.m1(
-		this,
-		script, -- animsParent
-		4, -- m1CycleCount
-		dmgConfig.m1,
-		0.4, -- windup
-		CFrame.new(0,0,-3), -- hitboxoffset
-		Vector3.new(5.5,5.5,5.5), -- hitbox sz
-		indicator,
-		-- anim stuff
-		0.1, -- fadetime
-		1,   -- weight
-		1.05 -- speed
-	)
-end
+local M1: wepType.m1Cfg = {
+	anims = script, n = 4, dmg = dmgConfig.m1,
+	windup = 0.42, fade = 0.1, speed = 1,
+	cf = CFrame.new(0, 0, -3), sz = Vector3.new(5.5, 5.5, 5.5),
+}
+return table.freeze(M1)

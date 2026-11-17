@@ -546,9 +546,10 @@ function module:inStun(timeOffset:number?): boolean
 	return now < self.stun.Value or now < self.trueStun.Value
 end
 
+local sea = require(repliStore:WaitForChild("Modules"):WaitForChild("sea"))
 function module:isSwimming(): boolean
-	local WATER_Y = -3.5 + 1
-	return self.HRootPart.Position.Y <= WATER_Y
+	local p = self.HRootPart.Position
+	return p.Y <= sea.height(p.X, p.Z) + 1
 end
 
 function module.canDash(self:myself, offset:number?): boolean

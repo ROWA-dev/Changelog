@@ -55,14 +55,11 @@ return function(this:wepTyp&any): wepType.atkResult
 	local hold    = model:FindFirstChild("Hold")
 	local blade   = model:FindFirstChild("Blade", true)
 
-	local anim = this:PlayAnim(script.Heavy, 0.08, 1, 1.18)
+	local anim = this:PlayAnim(script.Heavy, 0.08, 1)
 	this:indicateAtk()
 	playSound(hold, "heavier", 0.2)
 	fireVFX("hshock", root)
-	--[[ 0.847, NOT 1: rowa1's heavy windup is a RAW 1.0s with no AtkRate on
-		it, so it is already final. scaledTime would scale it (x1.18), and
-		0.847*1.18 = 1.0. The declared Attacking.Time of 1.4 is unusable. ]]
-	if this:feintWait(0.847) then
+	if this:feintWait(1) then
 		if anim then anim:Stop() end
 		return
 	end
@@ -100,7 +97,7 @@ return function(this:wepTyp&any): wepType.atkResult
 
 	if #held == 0 then
 		--- whiffed the catch. rowa1 simply ends here.
-		this:endLag(0.4)
+		this:endLag(0.47)
 		return false
 	end
 
@@ -113,10 +110,10 @@ return function(this:wepTyp&any): wepType.atkResult
 	local debris = att and att:FindFirstChild("Debris")
 	local smoke  = att and att:FindFirstChild("smoke")
 
-	this:atkWait(0.2)
+	this:atkWait(0.24)
 	if anim then anim:Stop() end
-	local anim2 = this:PlayAnim(script.Heavy2, 0.08, 1, 1.18)
-	this:atkWait(0.2)
+	local anim2 = this:PlayAnim(script.Heavy2, 0.08, 1)
+	this:atkWait(0.24)
 
 	fireVFX("camShake", hurtbox.Position, 200, 0.5, 1)
 	fireVFX("shockRing",
@@ -180,6 +177,6 @@ return function(this:wepTyp&any): wepType.atkResult
 	end
 
 	if anim2 then anim2:Stop() end
-	this:endLag(0.2)
+	this:endLag(0.24)
 	return not cancelled
 end

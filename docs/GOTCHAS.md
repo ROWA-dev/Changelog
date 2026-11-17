@@ -13,9 +13,9 @@ Footguns, silent failures and "why is this not working" traps.
   * `Abilities/AbilityBase/feintwait` and `Weps/Utils/feintwait` are thin
     configs over `ROWA/Modules/sharedFeintWait`. Fix bugs THERE, once; its
     header has the deliberate weapon/ability differences.
-  * `WepBase/defaultAttacks` (dispatch table, zero-arg per-type impls) vs
-    `WepBase/attackHelpers` (parameterised helpers weapons call with windup /
-    hitbox / dmgTbl args). Different jobs.
+  * `WepBase/defaultAttacks` (the atkType -> impl fallback map) vs
+    `WepBase/attackHelpers` (the helpers that run an attack's frozen cfg: m1 takes
+    an m1Cfg, lunge a lungeCfg for arial + sprint). Different jobs.
     They were named `baseAttacks` / `basicAttacks`; older notes use the old
     names. attackHelpers holds m1, arial, sprint.
   * Typos are load-bearing: `VFXQuiver/inventoryFlaoter`, `arialAtk` (aerial),
@@ -330,9 +330,9 @@ Footguns, silent failures and "why is this not working" traps.
     a BROKEN idiom: `tick() < 0 + X` is false forever, and the gate does not
     soften, it SWITCHES OFF. THE COUNTERS NO LONGER USE IT: they ask
     `humObj:canCounter()`, which reads the `_lastHit` / `_lastBlocked`
-    stamps instead. Still live at attackHelpers/sprint and
-    attackHelpers/arial, which are arguably INTENDED (parry punish,
-    COMBAT 5.2) -- decide, don't blanket-fix.
+    stamps instead. Still live in attackHelpers/lunge (each kind's `grace`),
+    which is arguably INTENDED (parry punish,
+    COMBAT §5 PARRY EXCHANGES) -- decide, don't blanket-fix.
     Do NOT "fix" it by writing `tick()` instead of 0: that 0 is the WIRE
     sentinel BOTH ways (HumObj `repl_stun` encodes `number == 0 ->
     duration 0`, HumObjClient decodes `value == 0 -> clear`).

@@ -20,6 +20,6 @@ function module.wield(self:myself&any)
 	baseWep.wield(self)
 end
 
-module.attack = require(script.attack)
+module.attacks = require(script.attack)
 
 return table.freeze(module)

@@ -1,32 +1,12 @@
 --!strict
-local wepBase = require(game.ServerStorage.ROWA.Weps.WepBase)
+local wepType = require(game.ServerStorage.ROWA.Weps.WepBase.types)
 local dmgConfig = require(script.Parent.Parent.dmgConfig)
+local fists = require(script.Parent.Parent.Parent)
 
-return function(this:wepBase.myself): wepBase.atkResult
-	local humObj = this._humObj
-	local function indicator()
-		local m1cycle = this.m1cycle
-		if m1cycle == 1 then
-			humObj.limbTrails:indicatorRight()
-		elseif m1cycle == 2 then
-			humObj.limbTrails:indicatorLeft()
-		elseif m1cycle == 3 then
-			humObj.limbTrails:indicatorRight()
-		elseif m1cycle == 4 then
-			humObj.limbTrails:indicatorRight()
-		elseif m1cycle == 0 then
-			humObj.limbTrails:indicatorRightLeg()
-		end
-	end
-
-	return this.basicAtks.m1(
-		this,
-		script, -- animsParent
-		5, -- m1CycleCount
-		dmgConfig.m1,
-		0.38, -- windup
-		CFrame.new(0, 0, -2), -- hitboxoffset
-		Vector3.new(5,6,5), -- hitbox sz
-		indicator
-	)
-end
+local M1: wepType.m1Cfg = {
+	anims = script, n = 5, dmg = dmgConfig.m1,
+	windup = 0.4, speed = 0.95,
+	cf = CFrame.new(0, 0, -2), sz = Vector3.new(5, 6, 5),
+	indicator = fists.punchIndicator({ "Right Arm", "Left Arm", "Right Arm", "Right Arm", "Right Leg" }),
+}
+return table.freeze(M1)

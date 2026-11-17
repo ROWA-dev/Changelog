@@ -75,8 +75,7 @@ return function(this:wepTyp&any): wepType.atkResult
 		game.Debris:AddItem(fx, 0)
 	end
 
-	--[[ BEAT ONE. rowa1's own base is 0.4 + 0.2 and its claim agrees;
-		atkRate 1.05 scales what we pass. Do not pre-multiply. ]]
+	-- BEAT ONE. rowa1's base is 0.4 + 0.2.
 	if this:feintWait(0.52) then bail() return end
 
 	this:triggerCD("heavy")

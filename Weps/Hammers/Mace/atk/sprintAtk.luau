@@ -1,28 +1,11 @@
 --!strict
 local wepType = require(game.ServerStorage.ROWA.Weps.WepBase.types)
-type wepTyp = wepType.myself
-
 local dmgConfig = require(script.Parent.Parent.dmgConfig)
 
-return function(this:wepTyp): wepType.atkResult	
-	local humObj = this._humObj
-	local function indicator()
-		humObj.limbTrails:indicatorLeft()
-	end
-	
-	return this.basicAtks.sprint(
-		this,
-		script.sprintAtk, -- anim
-		dmgConfig.m1, -- dmgtbl
-		0.52, -- windup
-		10, -- force
-		0.5, -- force duration
-		CFrame.new(0, 0, -4), -- hitboxoffset
-		Vector3.new(5, 5, 6), -- hitbox sz
-		indicator,
-		-- anim stuff
-		0.08, -- fadetime
-		1,   -- weight
-		0.8 -- speed
-	)
-end
+local SPRINT: wepType.lungeCfg = {
+	anim = script.sprintAtk, dmg = dmgConfig.m1,
+	windup = 0.54, force = 10, forceT = 0.5, speed = 0.8,
+	cf = CFrame.new(0, 0, -4), sz = Vector3.new(5, 5, 6),
+	limb = "Left Arm",
+}
+return table.freeze(SPRINT)

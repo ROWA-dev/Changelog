@@ -39,6 +39,10 @@ in `BUILDING.md`. Read it before touching the map.
 ## Tests
 NEVER RUN dynamic tests like simulating a humObj, since its destructive.
 Those will be playtested manually. edit/write will output syntax error if any is found so no need for loadstring checks
+Don't `require` weapon or combat modules from `run` in edit mode: WepBase loads Destruction (via defaultAttacks/heavy), which starts its gameLoop in the edit place. Read their source instead.
+
+## Shell
+The vfs bash is minimal: no `${x##*/}`, `set`, `<(...)` or `md5sum`. `find` needs absolute paths, `ls` hides a script's children (use `find` / `tree`), and grep on a script path searches its children too. `diff a b` and `sed -i` work.
 
 ## Decided against (do not re-propose)
 - A cleanup never changes how abilities look or play.

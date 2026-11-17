@@ -300,7 +300,7 @@ and slot load, never use**: a granted ability stays usable for the session, and
 - `resolveHit`'s mutual-hit reset **bare-writes** `stun.Value = tick()+0.1`,
   shortening a real stun and bypassing `:Stun`, so `onStunned` never fires.
   `canCounter` is immune to it now; `canDash` is not.
-- `attackHelpers/arial` and `/sprint` still gate on `stun.Value + 0.2`. Arguably an
+- `attackHelpers/lunge` still gates on `stun.Value + grace` (arial 0.2, sprint 0.3). Arguably an
   intended parry punish — decide, do not blanket-fix.
 - Blaze, StrongShove, StrongKick are WIP: `triggerCD` commented out, no mana, so
   spammable. No meta, so not draftable.

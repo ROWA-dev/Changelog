@@ -85,6 +85,6 @@ end
 -- no shared downslam, the air ender is the spin in attack/m1
 function module.flourishHook() end
 
-module.attack = require(script.attack)
+module.attacks = require(script.attack)
 
 return table.freeze(module)

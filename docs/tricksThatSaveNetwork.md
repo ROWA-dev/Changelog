@@ -228,6 +228,9 @@ this fire per second per player". That question alone kills most designs.
   server-side (SparseBitSet, Cards and StatPair never have to reach the
   client at all). NewSlot and RenameSlot have their own gates; rename's
   is longer because it also makes a TextService call.
+  The Rating tab (C2S.RequestRatingInfo) is the same pull, but sends the
+  raw history buffer (<= 1.1 KB): Modules/rating is pure, so the client
+  decodes it and resolves opponent names itself.
   Same instinct in processXp: MIN_SHARE 0.05 means chip damage earns
   nothing, which "also saves a packet, since giveExp applyPatches".
 

@@ -20,9 +20,6 @@ function module.new(): myself&any
 	local model = script.Model:Clone()
 	self._model = model
 	self._trail = model:WaitForChild("Trail1")
-
-	-- Oblitar's pace; its m1/arial/sprint numbers assume it
-	self.atkRate:SetMod("starkaxe", 0.05)
 	return self
 end
 
@@ -73,7 +70,7 @@ end
 
 
 --- attack
-module.attack = require(script.attack)
+module.attacks = require(script.attack)
 
 
 

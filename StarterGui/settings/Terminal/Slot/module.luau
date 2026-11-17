@@ -1,6 +1,6 @@
 --!strict
--- Settings > Slot. Shows what the inventory charInfoUI does NOT: kills, rating,
--- lives, credits, cards, flags, and the account-wide combat counters.
+-- Settings > Slot. Shows what the inventory charInfoUI does NOT: kills,
+-- lives, credits, cards, flags, and the account-wide combat counters. Rating has its own tab.
 --
 -- Numbers arrive by PULL (plrObj:requestSlotInfo -> S2C.SlotInfo). plrStats ticks
 -- on every single hit, so there is deliberately no live push for any of this; the
@@ -19,6 +19,9 @@ local headerTemplate = script:WaitForChild("header")
 local chartTemplate  = script:WaitForChild("chart")
 local segTemplate    = script:WaitForChild("seg")
 local keyTemplate    = script:WaitForChild("keyitem")
+local pageList = require(frame.Parent.Parent:WaitForChild("pageList"))
+local page = pageList.new(list, rowTemplate, headerTemplate)
+local comma = pageList.comma
 
 -- parried / blocked / dodged / damage, in the order the server sends each group.
 -- Saturated so parry gold and damage red read as themselves rather than pastel.
@@ -30,29 +33,14 @@ local STAT_COLORS = {
 }
 
 local isOpen = false
-local order = 0
 local nameCon: any = nil -- the Name box's patch listener, lives as long as the render
 
 local function clear()
-	order = 0
 	if nameCon then nameCon:Disconnect(); nameCon = nil end
 	-- wipeBtn is the one GuiObject in here that is NOT a per-render clone, so it is
 	-- skipped and re-ordered at the end of render instead of being rebuilt.
 	wipeBtn.Visible = false
-	for _, v in pairs(list:GetChildren()) do
-		-- UIListLayout / UIPadding are not GuiObjects, so they survive this
-		if v:IsA("GuiObject") and v ~= wipeBtn then game.Debris:AddItem(v, 0) end
-	end
-end
-
-local function comma(v: any): string
-	local n = math.floor(tonumber(v) or 0)
-	local s = tostring(math.abs(n))
-	local k
-	repeat
-		s, k = s:gsub("^(%d+)(%d%d%d)", "%1,%2")
-	until k == 0
-	return (if n < 0 then "-" else "") .. s
+	page:clear(wipeBtn)
 end
 
 local function duration(v: any): string
@@ -81,30 +69,11 @@ local function ratio(a: any, b: any): string
 	return string.format("%.2f", kills / deaths)
 end
 
-local function addHeader(text: string)
-	local h = headerTemplate:Clone()
-	h.title.Text = text
-	h.LayoutOrder = order
-	order += 1
-	h.Visible = true
-	h.Parent = list
-end
-
-local function addRow(key: string, val: string)
-	local r = rowTemplate:Clone()
-	r.key.Text = key
-	r.val.Text = val
-	r.LayoutOrder = order
-	order += 1
-	r.Visible = true
-	r.Parent = list
-	return r
-end
 
 -- the rename field: a TextBox wearing the val label's look. Same commit shape as the menu card.
 local VAL_PROPS = {"BackgroundTransparency", "FontFace", "Position", "Size", "TextColor3", "TextSize", "TextTruncate", "TextXAlignment"}
 local function addNameRow(slotData: any)
-	local r = addRow("Name", "")
+	local r = page:row("Name", "")
 	local box = Instance.new("TextBox")
 	for _, p in VAL_PROPS do (box :: any)[p] = r.val[p] end
 	r.val:Destroy()
@@ -158,8 +127,6 @@ local function addChart(titleText: string, rows: {any}?, total: number)
 	local c = chartTemplate:Clone()
 	c.title.Text = titleText
 	c.total.Text = comma(total) .. " dmg"
-	c.LayoutOrder = order
-	order += 1
 
 	local pcts = sharePercents(rows or {}, total)
 	for i, r in ipairs(rows or {}) do
@@ -183,14 +150,13 @@ local function addChart(titleText: string, rows: {any}?, total: number)
 		k.Parent = c.key
 	end
 
-	c.Visible = true
-	c.Parent = list
+	page:place(c)
 end
 
 local function render(info: any)
 	clear()
 	if info == nil then
-		addHeader("loading...")
+		page:header("loading...")
 		return
 	end
 
@@ -199,17 +165,17 @@ local function render(info: any)
 	local data = plrObj.Data
 	local slotData = if data then data.slots[plrObj.loadedSlotId] else nil
 
-	addHeader("CHARACTER")
+	page:header("CHARACTER")
 	if slotData then addNameRow(slotData) end
 	-- slot.wins IS the kill counter: processRating credits it to the top-damage killer
-	addRow("Kills",    comma(live.kills))
-	addRow("Deaths",   comma(live.loss))
-	addRow("K/D",      ratio(live.kills, live.loss))
-	addRow("Lives",    comma(live.lives))
-	addRow("Credits",  comma(live.credits))
-	addRow("Progress", comma(live.prog))
-	addRow("Created",  dateOf(live.first))
-	addRow("Seed",     tostring(live.seed or "-"))
+	page:row("Kills",    comma(live.kills))
+	page:row("Deaths",   comma(live.loss))
+	page:row("K/D",      ratio(live.kills, live.loss))
+	page:row("Lives",    comma(live.lives))
+	page:row("Credits",  comma(live.credits))
+	page:row("Progress", comma(live.prog))
+	page:row("Created",  dateOf(live.first))
+	page:row("Seed",     tostring(live.seed or "-"))
 
 	-- PlrData.plrStats is account level, not per slot. Say so rather than letting
 	-- it read as this character's record. Whole section hides until there's a
@@ -217,32 +183,29 @@ local function render(info: any)
 	local takenTotal = sumDmg(info.taken)
 	local dealtTotal = sumDmg(info.dealt)
 	if takenTotal > 0 or dealtTotal > 0 then
-		addHeader("COMBAT  -  account, all characters")
+		page:header("COMBAT  -  account, all characters")
 		addChart("What happened to you", info.taken, takenTotal)
 		addChart("What you did to them", info.dealt, dealtTotal)
-		addRow("Feints",         comma(info.feints))
-		addRow("Ability Feints", comma(info.feint2s))
+		page:row("Feints",         comma(info.feints))
+		page:row("Ability Feints", comma(info.feint2s))
 	end
 
-	addHeader("ACCOUNT")
-	addRow("Rating",       if acct.rating then comma(acct.rating) else "unranked")
-	addRow("Wins",         comma(acct.wins))
-	addRow("Losses",       comma(acct.loss))
-	addRow("Playtime",     duration(acct.playtime))
-	addRow("First Joined", dateOf(acct.first))
+	page:header("ACCOUNT")
+	page:row("Wins",         comma(acct.wins))
+	page:row("Losses",       comma(acct.loss))
+	page:row("Playtime",     duration(acct.playtime))
+	page:row("First Joined", dateOf(acct.first))
 
 	-- cards live in the inventory info panel now, not here
 
-	addHeader("FLAGS")
+	page:header("FLAGS")
 	for _, f in ipairs(info.flags or {}) do
-		addRow(f[1], if f[2] then "yes" else "no")
+		page:row(f[1], if f[2] then "yes" else "no")
 	end
 
 	-- last in the layout, so it only exists at the bottom of a full scroll
-	addHeader("DANGER")
-	wipeBtn.LayoutOrder = order
-	order += 1
-	wipeBtn.Visible = true
+	page:header("DANGER")
+	page:place(wipeBtn)
 end
 
 -- ONE persistent connection, made at require time. Connecting inside open() is
@@ -272,7 +235,7 @@ wipeBtn.MouseButton1Up:Connect(function()
 end)
 
 return {
-	order = 0,        -- leftmost
+	order = 0,        -- leftmost, Rating next
 	default = true,   -- and what the window focuses when opened with nothing up
 	available = false, -- no tab until a slot is actually loaded
 

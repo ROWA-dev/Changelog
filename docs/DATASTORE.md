@@ -51,10 +51,13 @@ UNUSED (there is no session lock, see GOTCHAS).
   Design, limits and the numbers behind them:
   ROWA/Emotes/Phone/rowaPhone/Apps/ImgBoard_Plan.md
 
+  ROWA/Modules/board: the rating leaderboard, ordered stores ratingBoardV1 +
+  ratingHistV1, scoped per UTC month. Wipeable. novelCombatReview/README.md BOARD.
+
 ## 2. THE OBJECT GRAPH
   plrObj                     (per Player, ServerScriptService/PlrHandler registry)
    |- .Data      : PlrData   (the whole account)
-   |   |- version, err, seed, rating (buffer, ROWA/Modules/rating), wins, loss
+   |   |- version, err, seed, rating (buffer, ReplicatedStorage/Modules/rating), wins, loss
    |   |- flags    : SparseBitSet  (flagEnums: TutorialDone/Moderator/Admin/VIP/BloodEnabled)
    |   |- meta     : { first, last, totalPlaytime, clientInfo?, followedIds?, regionsData? }
    |   |- plrStats : PlrStats      (StatPair per Parry/Block/Dodge/Dmg... + feints)
@@ -114,6 +117,7 @@ GOTCHAS "IDS ARE PERSISTED".
     6. UpdateAsync: if deepEqual(oldData, serial) it returns oldData and
        SKIPS the write; otherwise writes and logs a deepCompare diff
     7. on pcall failure -> warn + Webhook.basicMessage2("dataSave Error")
+       on success -> task.spawn(board.write): the rating board mirrors the save
 
   sessionTime accrues in plrObj.TriggerPing (ping deltas under 10s only).
 

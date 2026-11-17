@@ -1,5 +1,5 @@
 --!strict
-local wepBase = require(game.ServerStorage.ROWA.Weps.WepBase)
+local wepType = require(game.ServerStorage.ROWA.Weps.WepBase.types)
 local dmgConfig = require(script.Parent.Parent.dmgConfig)
 
 local function cannonFx(this)
@@ -61,12 +61,10 @@ local function cannonFxShot(this)
 	end
 end
 
--- TODO REM these...
-local humanoids = require(game.ServerScriptService.Entities)
 local destruction = require(game.ServerStorage.ROWA.Destruction_Stable.Destruction)
 
-local function cannonFlourish(this:wepBase.myself&any)
-	if this.flourishHook and this:flourishHook() == true then return end
+local function cannonFlourish(this:any): wepType.atkResult
+	if this:flourishHook() == true then return end
 	local humObj = this._humObj
 	local hurtbox = humObj.HurtBox
 	task.spawn(cannonFx, this)
@@ -117,36 +115,10 @@ local function cannonFlourish(this:wepBase.myself&any)
 	return hitLanded
 end
 
-return function(this:wepBase.myself&any): wepBase.atkResult
-	local function indicator()
-		this:indicateAtk()
-	end
-	
-	if tick() > this.lastAttacked + this.atkRate.Value then this.m1cycle = 0 end
-
-	if this.m1cycle == 3 then 
-		return cannonFlourish(this)
-	end
-	
-	local atkCB = function(atk:any)
-		local lookVec = atk.myEntity.HRootPart.CFrame.LookVector
-		atk.knockback = this:knockback(lookVec*6, 0.1)
-	end
-	
-	return this.basicAtks.m1(
-		this,
-		script, -- animsParent
-		4, -- m1CycleCount
-		dmgConfig.m1,
-		0.54, -- windup
-		CFrame.new(0,0,-3), -- hitboxoffset
-		Vector3.new(5.5,6,5.5), -- hitbox sz
-		indicator,
-		-- anim stuff
-		0.2, -- fadetime
-		1,   -- weight
-		1,   -- speed
-		0.1, -- endlag
-		atkCB
-	)
-end
+local M1: wepType.m1Cfg = {
+	anims = script, n = 4, dmg = dmgConfig.m1,
+	windup = 0.54, fade = 0.2, endlag = 0.1, kb = 6,
+	cf = CFrame.new(0, 0, -3), sz = Vector3.new(5.5, 6, 5.5),
+	flourish = cannonFlourish,
+}
+return table.freeze(M1)

@@ -19,8 +19,6 @@ function module.new(): myself&any
 	local abstract = baseWep.new() :: baseWep.myself
 	local self = setmetatable(abstract, module) :: myself&any
 	self._model = script.Model:Clone()
-
-	self.atkRate:SetMod("slayer", 0.18)
 	return self
 end
 
@@ -67,6 +65,6 @@ function module.unwield(self:myself&any)
 end
 
 --- attack
-module.attack = require(script.attack)
+module.attacks = require(script.attack)
 
 return table.freeze(module)

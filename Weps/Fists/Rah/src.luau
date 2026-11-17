@@ -40,6 +40,6 @@ function module:unequip()
 end
 
 --- attack
-module.attack = require(script.attack)
+module.attacks = require(script.attack)
 
 return table.freeze(module)

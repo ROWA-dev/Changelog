@@ -46,7 +46,7 @@ function module.destroy(self:myself)
 	baseWep.destroy(self)
 end
 
-module.attack = require(script.attack)
+module.attacks = require(script.attack)
 
 return table.freeze(module)
 ```
@@ -93,53 +93,45 @@ return config
 Need a plain off-hand punch? `WepBase/dmgConfig` already has `punch`. Do not
 copy one in.
 
-## 5. `attack.luau` — the dispatcher
+## 5. `attack.luau` — the map
 
 ```lua
 --!strict
 local atkTypeEnums = require(game.ServerStorage.ROWA.Weps.Utils.atkTypeEnums)
-local wepBase = require(game.ServerStorage.ROWA.Weps.WepBase)
 
-type atkFormat = {[any]: (self:wepBase.myself)->()}
-local attacks:atkFormat = {
+return table.freeze({
 	[atkTypeEnums.m1] = require(script.m1),
-}
-
-return function(self:wepBase.myself, atkType:number)
-	wepBase.attack(self, atkType, attacks[atkType])
-end
+})
 ```
 
-Map only what you wrote. Anything you leave out falls through to
-`defaultAttacks`, which no-ops on what it does not know — so a weapon with just
-`m1` is a valid weapon.
+Map only what you wrote; `WepBase.attack` reads it. Anything you leave out falls
+through to `defaultAttacks` (uppercut, arial, sprint, heavy — never m1), which
+no-ops on what it does not know — so a weapon with just `m1` is a valid weapon.
 
-## 6. `attack/m1.luau` — let the helper do it
+## 6. `attack/m1.luau` — return a cfg, the helper runs it
 
-Put your `swing1..swingN` Animations under this script, then:
+Put your `swing1..swingN` Animations under this script, then return a frozen
+`m1Cfg` (fields and defaults: `WepBase/types`). No function: the numbers stay
+readable by anything that requires the module.
 
 ```lua
 --!strict
-local wepBase = require(game.ServerStorage.ROWA.Weps.WepBase)
+local wepType = require(game.ServerStorage.ROWA.Weps.WepBase.types)
 local dmgConfig = require(script.Parent.Parent.dmgConfig)
 
-return function(this:wepBase.myself&any): wepBase.atkResult
-	local function indicator()
-		this:indicateAtk()          -- blade shine, or your own telegraph
-	end
-
-	return this.basicAtks.m1(
-		this,
-		script,                     -- animsParent, holds swing1..swingN
-		5,                          -- m1CycleCount, match the anim count
-		dmgConfig.m1,
-		0.38,                       -- windup
-		CFrame.new(0, 0, -2),       -- hitbox offset
-		Vector3.new(5, 6, 5),       -- hitbox size
-		indicator
-	)
-end
+local M1: wepType.m1Cfg = {
+	anims = script, n = 5, dmg = dmgConfig.m1,   -- n = anim count; the last swing is the flourish
+	windup = 0.38,
+	cf = CFrame.new(0, 0, -2), sz = Vector3.new(5, 6, 5),
+}
+return table.freeze(M1)
 ```
+
+A different last swing is `flourish = table.freeze({...})` (`flourishCfg`), see
+`Medium/Swords/Sword/attack/m1`. A telegraph is `indicator = function(this, swing)`.
+A flourish the cfg cannot express is `flourish = function(this)`, see bostaff.
+`attack/arial` and `attack/sprintAtk` return a frozen `lungeCfg` the same way, see
+`Medium/Swords/Sword/attack`. Map neither and you get `defaultAttacks`' fist versions.
 
 Only hand-roll a swing when the helper genuinely cannot express it. When you do,
 the shape is windup -> `feintWait` -> `hitbox` -> `makeAtk` -> `executeAttack` ->

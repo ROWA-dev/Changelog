@@ -18,7 +18,7 @@ ROWA/Weps/
     types.luau            the `myself` type
     dmgConfig.luau        fallback dmg tables + the shared off-hand punch
     defaultAttacks.luau   atkTypeEnum -> impl, used when a weapon maps nothing
-    attackHelpers/        parameterised m1 / sprint / arial, reached via basicAtks
+    attackHelpers/        m1 (runs an m1Cfg), lunge (runs a lungeCfg: arial + sprint), via basicAtks
     indicateAtk, downSlam, preloadAnims, block, parry
   Light / Medium / Heavy  WEIGHT CLASS, one file each
     <family>.luau         + the block/parry/idle Animations its weapons share
@@ -58,7 +58,7 @@ so the layer you declare one on is its blast radius.
 |---|---|
 | weight (`Light`/`Medium`/`Heavy`) | `req`, `postureGain`, `sprintAnim`, `onParried`, the m1-cycle fields |
 | family | `WepType`, `blockAnim`/`parryAnim`/`idleAnim` + the Animation children they name |
-| weapon | `Name`, its `Model`, `dmgConfig`, `attack` |
+| weapon | `Name`, its `Model`, `dmgConfig`, `attacks` |
 
 Any layer may override anything above it — the table is where each is *seeded*,
 not where it is allowed. `postureGain` in particular is retuned per family and
@@ -140,29 +140,37 @@ so a card never overwrites a weapon's authored animation.
 
 ## 6. Attacks
 
-`:attack(atkTypeEnum, atkFunc?)` is THE entry point.
+`:attack(atkTypeEnum, atk?)` is THE entry point. `atk` is a function, a cfg table
+its atkType's helper runs (m1, arial, sprint: `CFG_HELPERS` in WepBase), or nil.
 
 ```
 m1 = 1, heavyStart = 2, heavyEnd = 3, uppercut = 4, arialAtk = 5, sprintAtk = 6
 ```
 
-A weapon sets `module.attack = require(script.attack)`, and that file is a
-dispatcher: enum -> impl, then `wepBase.attack(self, atkType, attacks[atkType])`.
-An unmapped type passes `nil`, WepBase falls back to `defaultAttacks`, and that
-no-ops on anything it does not map either. **Mapping nothing is legal and
-silent** — a missing `heavyEnd` is a dead key, not an error.
+A weapon sets `module.attacks = require(script.attack)`, and that file returns a
+frozen atkType -> impl map. `WepBase.attack` resolves `atk` -> `self.attacks[atkType]`
+-> `defaultAttacks[atkType]` (no m1 there: every weapon maps its own), and a type
+all three lack runs an empty lock. **Mapping nothing is legal and silent** — a
+missing `heavyEnd` is a dead key, not an error.
 
-Exception: the Dagger family owns `:attack`, so daggers set `module.attacks` to the bare table; heavy while sprinting routes to `Light/Dagger/sprintHeavy` instead.
+Only a weapon with routing logic overrides `:attack` and passes `atk`: Spear (its
+thrown state uses Fist's m1) and the Dagger family (heavy while sprinting is
+`Light/Dagger/sprintHeavy`; anything else passes nil).
 
-`self.basicAtks` exposes the parameterised `m1` / `sprint` / `arial` helpers, and
-`flourish(this, cfg)`: the kick that ends a string, for a weapon whose last swing
-is not just another `m1` (frozen cfg, see `Medium/Swords/Sword/attack/m1`).
-They return `hitLanded`, which is the `atkResult` convention: return true when a
-hit landed. WepBase itself only reads `prevHits`.
+Every m1 module RETURNS a frozen `m1Cfg` (types in `WepBase/types`) and
+`basicAtks.m1` runs it: string reset, flourish, armour, endlag, all in one place.
+A custom m1 (Yamato) is a function that hands the helper its own cfgs. Its rows
+are BOUND, not named: a shared cfg hits with its owner's rows, which is the point
+of Spear-thrown using Fist's m1. Every arial / sprintAtk module returns a frozen
+`lungeCfg` that `attackHelpers/lunge` runs: one impl, the two differ only by KIND
+(cd id, post-stun grace, arial's hurtbox shrink + jump + `arialImune` skip).
+Helpers return `hitLanded`, the `atkResult` convention: true when a hit landed.
+WepBase itself only reads `prevHits`.
 
 ### `:attack` internals
 
-1. asserts `atkFunc` is function|nil, warns + returns if no `_humObj`
+1. resolves `atk` (nil -> `self.attacks`, then `defaultAttacks`; a table -> its helper; a
+   table with no helper errors), warns + returns if no `_humObj`
 2. bails if `attacking.Value` is true or `:canAttack() == false` (`:canAct`)
 3. enables `_trail` (versioned, so overlapping swings don't kill it early), then
    `:locked(...)`: `attacking = true`, `ChangeBlocking(false)`

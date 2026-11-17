@@ -13,7 +13,8 @@ writing anything.
 | CLASSES.md | Entity -> HumObjClient -> HumObj, combat primitives |
 | WEAPONS.md | Weps tree, WepBase, authoring a weapon |
 | ABILITIES.md | Abilities tree, the CombatAction/AbilityBase split, authoring an ability |
-| COMBAT.md | the fight from the player's side. LEGACY, needs a full rework: verify numbers in code |
+| COMBAT.md | the fight from the player's side: the rules, how players actually play, game-wide constants |
+| BALANCING.md | balance findings dump: weapon timing + reach, read from code |
 | VFX.md | inline VFX vs the networked Quiver |
 | DATASTORE.md | plrDataV3, PlrData + Slots serialization, migration |
 | Progression.md | level, point investment and draft gate |
@@ -138,6 +139,9 @@ be seen at a time so thats why we try to keep it efficient.
                                               read that file's header first.
   ReplicatedStorage/Modules/TopbarIcons.luau  topbar buttons. Icons REGISTER
                                               (name/order/touchOnly/onClick)
+  ReplicatedStorage/Modules/sea.luau          THE sea surface (swells off the
+                                              server clock). Swim, float and the
+                                              wave mesh (ReplicatedFirst/init/sea)
   ROWA/Class/HitboxClass/types.luau           hitbox TYPES only, requires
                                               nothing. Keep it that way,
                                               see ARCHITECTURE.md

@@ -18,8 +18,6 @@ function module.new(): myself&any
 	local model = script.Model:Clone()
 	self._model = model
 	self._trail = model:WaitForChild("Trail1")
-
-	self.atkRate:SetMod("oblitar", 0.05)
 	return self
 end
 
@@ -71,7 +69,7 @@ end
 
 
 --- attack
-module.attack = require(script.attack)
+module.attacks = require(script.attack)
 
 
 

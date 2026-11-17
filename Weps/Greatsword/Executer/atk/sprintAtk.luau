@@ -1,35 +1,14 @@
 --!strict
 local wepType = require(game.ServerStorage.ROWA.Weps.WepBase.types)
-type wepTyp = wepType.myself
-
 local dmgConfig = require(script.Parent.Parent.dmgConfig)
 
-return function(this:wepTyp): wepType.atkResult	
-	local humObj = this._humObj
-	local function indicator()
-		humObj.limbTrails:indicatorLeft()
-	end
-	
-	local atkCB = function(atk:any)
-		local lookVec = atk.myEntity.HRootPart.CFrame.LookVector
-		atk.knockback = this:knockback(lookVec*12, 0.2)
-	end
-
-
-	return this.basicAtks.sprint(
-		this,
-		script.Thrust, -- anim
-		dmgConfig.m1, -- dmgtbl
-		0.5, -- windup
-		10, -- force
-		0.5, -- force duration
-		CFrame.new(0, 0, -5), -- hitboxoffset
-		Vector3.new(6, 5, 7), -- hitbox sz
-		indicator,
-		-- anim stuff
-		0.08, -- fadetime
-		1,   -- weight
-		1.08, -- speed
-		atkCB
-	)
-end
+local SPRINT: wepType.lungeCfg = {
+	anim = script.Thrust, dmg = dmgConfig.m1,
+	windup = 0.5, force = 10, forceT = 0.5, speed = 1.08,
+	cf = CFrame.new(0, 0, -5), sz = Vector3.new(6, 5, 7),
+	limb = "Left Arm",
+	atkCB = function(this, atk)
+		atk.knockback = this:knockback(atk.myEntity.HRootPart.CFrame.LookVector*12, 0.2)
+	end,
+}
+return table.freeze(SPRINT)

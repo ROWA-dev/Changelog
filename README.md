@@ -1,16 +1,19 @@
-# creation
-new card Second Heart (just prevents u from being knocked once and sum health.. might change this)
+# light wep nerf
+alot of code cleanup again and organization so HUGE diff...
 
-new creation ability Rifle Volley (summon rifles and shoot a volley of bullets)
+| weapons | old | new |
+|---|---|---|
+| Fist, Vise, Canine, Dagger | 0.38 | 0.40 |
+| Rah, Rapier, SumiyaNeedle | 0.40 | 0.42 |
+| Katana | 0.40 | 0.42 |
+| bostaff | 0.42 | 0.44 |
+| Claymore, Sword | 0.44 | 0.46 |
+| Scimitar, Spear | 0.46 | 0.48 |
 
-RPG projectile now sticks and knocks back before exploding
+heavy weapons are the same
 
-umbrage is abit easier to parry
+fist hvy dmg 19 -> 18
 
-some new realistic spark effects on parry / splinterguard / gunshot hit wall etc
+and slowly pushing a new rating system.. fight history can be seen in settings "rating" tab
 
-new admin command: mimic/nick
-
-new admin command from previos commit: watch (shows fps and ping inventory hotbar / pov)
-
-two admin commands just for content lol. maybe the watch il build in as a request to watch thing for everyone
+the sea is abit meshed now

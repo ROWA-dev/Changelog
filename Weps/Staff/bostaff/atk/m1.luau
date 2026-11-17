@@ -1,8 +1,8 @@
 --!strict
-local wepBase = require(game.ServerStorage.ROWA.Weps.WepBase)
+local wepType = require(game.ServerStorage.ROWA.Weps.WepBase.types)
 local dmgConfig = require(script.Parent.Parent.dmgConfig)
 
-local function flourish(this:wepBase.myself&any)
+local function flourish(this:any): wepType.atkResult
 	this:stopLastAnim()
 
 	local humObj   = this._humObj
@@ -13,7 +13,7 @@ local function flourish(this:wepBase.myself&any)
 	track.Priority = Enum.AnimationPriority.Action2
 
 	this.m1cycle = (this.m1cycle+1)%4
-	if this.flourishHook and this:flourishHook() == true then return end
+	if this:flourishHook() == true then return end
 
 	this:indicateAtk()
 	if this:feintWait(0.57) then return end
@@ -69,8 +69,7 @@ local function flourish(this:wepBase.myself&any)
 				hurtbox.CFrame.LookVector
 			)
 			attack.hitbox = hitbox
-			local newkb = this:knockback(hurtbox.CFrame.LookVector*16, 0.3)
-			attack.knockback = newkb
+			attack.knockback = this:flourishKb(enemy)
 
 			this:executeAttack(attack)
 
@@ -91,28 +90,10 @@ local function flourish(this:wepBase.myself&any)
 	return hitLanded
 end
 
-return function(this:wepBase.myself&any): wepBase.atkResult
-	local function indicator()
-		this:indicateAtk()
-	end
-	
-	if this.m1cycle == 3 then
-		return flourish(this)
-	end
-	
-	return this.basicAtks.m1(
-		this,
-		script, -- animsParent
-		4, -- m1CycleCount
-		dmgConfig.m1,
-		0.42, -- windup
-		CFrame.new(0,0,-2.5), -- hitboxoffset
-		Vector3.new(6,6,6), -- hitbox sz
-		indicator,
-		-- anim stuff
-		0.1, -- fadetime
-		1,   -- weight
-		1.2  -- speed
-		--0.04  -- endlag
-	)
-end
+local M1: wepType.m1Cfg = {
+	anims = script, n = 4, dmg = dmgConfig.m1,
+	windup = 0.44, fade = 0.1, speed = 1.15,
+	cf = CFrame.new(0, 0, -2.5), sz = Vector3.new(6, 6, 6),
+	flourish = flourish,
+}
+return table.freeze(M1)

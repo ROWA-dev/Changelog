@@ -58,7 +58,7 @@ end
 
 
 --- attack
-module.attack = require(script.attack)
+module.attacks = require(script.attack)
 
 
 

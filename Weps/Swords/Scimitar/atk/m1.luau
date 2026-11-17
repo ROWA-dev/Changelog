@@ -1,40 +1,15 @@
 --!strict
-local wepBase = require(game.ServerStorage.ROWA.Weps.WepBase)
+local wepType = require(game.ServerStorage.ROWA.Weps.WepBase.types)
 local dmgConfig = require(script.Parent.Parent.dmgConfig)
 
-local FLOURISH = table.freeze({
-	anim = script.swing4, cycle = 4, speed = 0.9,
-	windup = 0.42,
-	cf = CFrame.new(0, 0, -2.5),
-	sz = Vector3.new(5,5,5),
-	dmg = dmgConfig.punch,
-})
-
-return function(this:wepBase.myself&any): wepBase.atkResult
-	local humObj = this._humObj
-	local function indicator()
-		this:indicateAtk()
-	end
-
-	if tick() > this.lastAttacked + this.atkRate.Value then this.m1cycle = 0 end
-
-	if this.m1cycle == 3 then 
-		return this.basicAtks.flourish(this, FLOURISH)
-	end
-	
-	return this.basicAtks.m1(
-		this,
-		script, -- animsParent
-		4, -- m1CycleCount
-		dmgConfig.m1,
-		0.46, -- windup
-		CFrame.new(0,0,-2.5), -- hitboxoffset
-		Vector3.new(5,5,5), -- hitbox sz
-		indicator,
-		-- anim stuff
-		0.1, -- fadetime
-		1,   -- weight
-		1    -- speed
-	   -- 0.08  -- endlag
-	)
-end
+local M1: wepType.m1Cfg = {
+	anims = script, n = 4, dmg = dmgConfig.m1,
+	windup = 0.48, fade = 0.1, speed = 0.96,
+	cf = CFrame.new(0, 0, -2.5), sz = Vector3.new(5, 5, 5),
+	flourish = table.freeze({
+		anim = script.swing4, speed = 0.86, windup = 0.44,
+		cf = CFrame.new(0, 0, -2.5), sz = Vector3.new(5, 5, 5),
+		dmg = dmgConfig.punch,
+	}),
+}
+return table.freeze(M1)
