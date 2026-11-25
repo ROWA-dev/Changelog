@@ -57,6 +57,8 @@ Footguns, silent failures and "why is this not working" traps.
     and slows its anim to match. attackAt and the AI's windup tap get the new one.
   * All wait helpers scale by `t * atkRate / timeScale` (CombatAction.scaledTime),
     `:sweep`'s window too. Your literal seconds are NOT wall-clock seconds.
+    A timeScale change mid-beat re-times those beats and the move's anim (CombatAction.retime);
+    raw timers and stored `scaledTime()` results don't follow. Keep timeScale > 0.
     There is no flat-seconds offset any more: a slowed follow-up is FAKE's job.
   * !! `isFeinted` IS ONLY EVER CLEARED BY feintWait AND channelBreak, and
     feintWait's clear is at the TOP of it (sharedFeintWait,
@@ -153,14 +155,13 @@ Footguns, silent failures and "why is this not working" traps.
     the root from the torso. Do not "clean up" these two lines: without them
     death looks different every time. RequiresNeck is what makes
     ROWA/Modules/execute's decapitation safe.
-  * `stopOnGround` is a BARE OVERWRITE in `:ragdoll`, and it is written
-    BEFORE the `_ragdollConn` early-return, so the LAST caller wins.
-    `lifetime` right above it is protected by `math.max`. This means a late
-    `ragdoll(t, true, ...)` can un-pin a body an earlier call pinned --
-    knockBreakStuff waits 0.1s and then does exactly that. `doUnragdoll`
-    refuses on `Health <= 0` to absorb it. Do NOT "fix" it by making
-    stopOnGround monotonic instead: lifetime's math.max has already extended
-    the timer, so that turns IceBash-then-wall-smash into a 60s flat ragdoll.
+  * `stopOnGround` belongs to the call that sets the LATEST deadline. A bare
+    overwrite left `(60, true)` then a flat `(0.8, false)` down 60s;
+    monotonic would do the same to IceBash-then-wall-smash. A later deadline
+    can still re-arm a pinned or dead body, so `doUnragdoll` refuses both.
+  * THE SERVER'S GROUND RAY CANNOT SEE RUBBLE (client-only), so rubble is
+    in the "debri" group, which does not collide with "ragdoll". Put it back
+    and a player resting on a chunk stays down for the full 60s.
   * THE CORPSE YOU SEE IS NOT THE RAGDOLL. plrObj/makeCorpse clones the
     character on CharacterRemoving and eventually ANCHORS every visible part
     and strips its joints. It now SETTLES FIRST (rest, or a 3s cap) because
@@ -280,6 +281,9 @@ Footguns, silent failures and "why is this not working" traps.
   * `Clone()` copies tags, so a tag-driven client effect follows every clone of its host (corpse, dropped weapon, shells). VFXQuiver/imbue gates on a living character and untags its own clones.
 
 ## MISC
+  * Every workspace Sound with no SoundGroup joins `SoundService.World` on the
+    client (ReplicatedFirst/init/wind), whose EQ muffles it underwater. Giving
+    a sound its own group opts it out.
   * Sub-modules are frozen with `table.freeze(module)`. No runtime
     monkey-patching a class.
   * `destroy()` methods `table.clear(self)` and usually strip the metatable.

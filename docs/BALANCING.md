@@ -108,14 +108,17 @@ Mace skipped: the cannon ragdolls from up to 29.5 out, it is not a follow-up end
 - Fists have no arial/sprint files, so they run `defaultAttacks` on WepBase's fallback dmg row.
 - Every lunge ends at or before its hit except bostaff's sprint (T 0.48, hit 0.44), so the box mostly lands at rest.
 - Lunges barely vary (arial 11.1–12.5, sprint 12–13.9), so reach differences come from the boxes, not the movement.
+- 2026-11-17 m1 speed pass: every light + medium m1 +0.02, heavies kept. Override flourishes +0.02, arial/sprint raised only where under the new m1, anim speeds × old/new windup. Scimitar/Spear gain 0.02 armour, accepted.
 - In an air combo (`floating > 0`), floatBonus adds 1.5 to the box and HitboxQuery's range re-derive adds 1.5 more range: front edge +2.25.
+- 2026-11-17 TRIAL, owner keeps it for now: guard lead `GUARD_LEAD_K` ½ (WepBase, rule COMBAT §8; m1 off the faster of m1/flourish). Slayer m1 0.09, Hammer/Mace 0.07, arials up to 0.14. Above ⅓ an armoured heavy beats a light in a mutual tap (its armour is up when the light lands). 0 = off.
 
 ## Scorer
-`BALANCING.md/scorer` (run it). v2: `power = dps × (0.75 + 0.25·1.6·(pps − 2)/80) / (windup − 0.25)^0.7 × reach^0.6`, roster mean = 1, base atkRate. Knobs top of file.
+`BALANCING.md/scorer` (run it). v2: `power = dps × (0.85 + 0.15·1.6·(pps − 2)/80) / (windup − 0.25)^0.7 × reach^0.6`, roster mean = 1, base atkRate. Knobs top of file.
 - dps/pps are per string, each hit landing with chance 0.5, so backloaded flourishes (Mace cannon) count less.
-- Posture pays guard breaks (frequent in playtest): a quarter of the fight blocked, a break = 1.6 true stun of free dps. A blocked heavy stuns the blocker 0.1 (`Weps/Heavy` onBlocked), so heavy posture runs on the full string.
+- Posture pays guard breaks (frequent in playtest): B = 0.15 of the fight blocked, a break = 1.6 true stun of free dps. The heavy block stun (0.1, `Weps/Heavy` onBlocked) isn't counted: a heavy's 0.5+ between swings is time to dash out.
 - Speed is the reactable window (`windup − R`, R = reaction + ping), at ^0.7 because dps already counts windup. Armour not counted: playtest says nobody plays around it.
-- Calibrated to playtest (2026-11-17): Katana, lights, Claymore top, Rah lowest of those, Mace under the lights but best heavy, Slayer near the bottom. Tightest spread keeping that order is 0.75–1.16, pinned by Mace.
+- Calibrated to playtest (2026-11-17, before the m1 speed pass): Katana, lights, Claymore top, Rah lowest of those, Mace under the lights but best heavy, Slayer near the bottom. Tightest spread keeping that order was 0.75–1.16, pinned by Mace.
+- Recalibrated after the speed pass (playtested, feels normal): Mace tied Claymore at the top, owner wanted it lower. Counting the block stun as a never-cut string overcounted Mace's cannon, and B 0.25 → 0.15. Now 0.83–1.13: Mace level with Spear/Scimitar, under the 0.40 lights + Katana, best heavy. Mace's lead is posture (posMult 1.4 + kb 6 swings, the cannon).
 - Executer/Oblitar/StarkAxe2/Slayer m1s score ~25% under the lights: their rows do ~half Mace/Hammer's posture per swing (posMult 1). Playtest: decent, their heavies help a bit.
 
 ## Not covered yet

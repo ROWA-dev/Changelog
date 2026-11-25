@@ -56,8 +56,11 @@ local WHIFF_CD = 2
 local BRAKE    = 0.15
 local CUTS     = 6
 local CUT_GAP  = 0.1
---- how far the shadow lifts them while it cuts
-local LIFT     = 1.5
+--- where the shadow holds them off your root while it cuts: lifted, facing you
+local HOLD     = CFrame.new(0, 1.5, -3) * CFrame.Angles(0, math.pi, 0)
+--- a seize carries the dive on like RPG's stick-in shove, ~19 studs eased to a stop; x5 stays under knockBreakStuff's 60
+local SHOVE    = 11
+local CARRY    = 0.7
 
 --- the dive IS a projectile: it owns the hit (first body it touches, dodges pass through), the caster just rides it
 local PROJ = table.freeze({
@@ -156,10 +159,14 @@ local function useFunc(this:myself)
 		return
 	end
 
-	--- seized: the shadow holds them up in front of you and cuts; you stay planted until it lets go
-	local hold = eroot.Position + Vector3.new(0, LIFT, 0)
+	--- seized: the shadow grabs them and the dive's momentum carries you both on; a Mob or Boss has no grab, so you stay planted
+	local held = target.grab
+	if held then
+		unpin()
+		held:grab(humObj, HOLD, CUTS * CUT_GAP + 0.3)
+		this:bodyForce(p.dir * SHOVE, CARRY, false, CARRY)
+	end
 	local grab = this:PlayAnim(script.Grab, 0.05, 1, 1)
-	local release = pinTo(eroot, function() return hold end, { maxTime = CUTS * CUT_GAP + 0.3 })
 	local letGo = false
 	for i = 1, CUTS do
 		task.wait(CUT_GAP)
@@ -176,7 +183,7 @@ local function useFunc(this:myself)
 			if attack:isParried() or attack:isDodged() then letGo = true end
 		end)
 	end
-	release()
+	if held and held.grabbedBy == humObj then held:release() end
 	unpin()
 
 	this:endLag(0.15)

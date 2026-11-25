@@ -121,7 +121,7 @@ local dmgConfig = require(script.Parent.Parent.dmgConfig)
 
 local M1: wepType.m1Cfg = {
 	anims = script, n = 5, dmg = dmgConfig.m1,   -- n = anim count; the last swing is the flourish
-	windup = 0.38,
+	windup = 0.4,
 	cf = CFrame.new(0, 0, -2), sz = Vector3.new(5, 6, 5),
 }
 return table.freeze(M1)

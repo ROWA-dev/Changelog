@@ -44,18 +44,15 @@ local CHANNEL     = 3
 local TICK_RATE   = 0.1
 local SLOW_KEY    = "huozai"
 local BURN_T      = 60
-local SKIN        = 1.5 -- how deep the flame bites into a surface
+local SKIN        = 1 -- how deep the flame bites into a surface
 local LIFT        = 60 -- studs/s off the face: skim plates fill the recess they came from, so sideways alone leaves them lying in it. Apex = LIFT^2/(2*Gravity 140)
 local BLOW        = 120 -- studs/s along the face with the flame
 
--- MAP only: no characters, no effects. Pinned to a permanent folder (GOTCHAS: params hold strong refs)
-local MAP = workspace:WaitForChild("MAP")
+-- scorch chars MAP parts only. Pinned to a permanent folder (GOTCHAS: params hold strong refs)
 local scorchParams = OverlapParams.new()
 scorchParams.FilterType = Enum.RaycastFilterType.Include
-scorchParams.FilterDescendantsInstances = { MAP }
-local rayParams = RaycastParams.new()
-rayParams.FilterType = Enum.RaycastFilterType.Include
-rayParams.FilterDescendantsInstances = { MAP }
+scorchParams.FilterDescendantsInstances = { workspace:WaitForChild("MAP") }
+local rayParams = require(game.ReplicatedStorage.Modules.aimPoint).params -- the carve's surface: whatever wall is really there, never bodies or fx
 
 -- the hit face's frame on the hit part's own axes, so the skin cuts straight along its edges
 local function surfaceCF(hit: RaycastResult): CFrame
@@ -142,13 +139,13 @@ local function useFunc(this:myself)
 					or workspace:Raycast(cf.Position, Vector3.new(0, -size.Y / 2 - 4, 0), rayParams)
 				if hit and not dug(hit) then
 					local w = size.X / (math.random(100, 150) / 100)
-					local skin = Vector3.new(w, SKIN * 2, w)
 					local skinCF = surfaceCF(hit)
 					-- minSz w/4: on a block's own axes the skin cuts clean at any size, so fine blocks only cost time (32 wide: 2.2ms -> 0.07ms)
 					local n = hit.Normal
-					Destruction.OBB(nil, skinCF, skin, math.max(2, w / 4), n * LIFT + (forward - n * forward:Dot(n)) * (BLOW + math.random(-20,40)), partFx.Burn) --- studs/SECOND: popped off the face, then along it with the flame; rubble flies charred.
-					-- rowa1's scorch: twice the cut, parts the cut dwarfs, so the hole chars and a slab's far edges don't
-					for _, p in workspace:GetPartBoundsInBox(skinCF, skin * 2, scorchParams) do
+					-- the cut reaches SKIN behind the face and w/2 out, so a wall or ground beside it loses its layer too (Carve's layerOf)
+					Destruction.OBB(nil, skinCF * CFrame.new(0, (w / 2 - SKIN) / 2, 0), Vector3.new(w, w / 2 + SKIN, w), math.max(2, w / 4), n * LIFT + (forward - n * forward:Dot(n)) * (BLOW + math.random(-20,40)), partFx.Burn, n * SKIN) --- studs/SECOND: popped off the face, then along it with the flame; rubble flies charred.
+					-- rowa1's scorch: twice the face's plate, parts the cut dwarfs, so the hole chars and a slab's far edges don't
+					for _, p in workspace:GetPartBoundsInBox(skinCF, Vector3.new(w * 2, SKIN * 4, w * 2), scorchParams) do
 						if math.max(p.Size.X, p.Size.Y, p.Size.Z) <= w then
 							partFx.apply(p, partFx.Burn, BURN_T)
 						end

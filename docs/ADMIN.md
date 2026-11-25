@@ -63,6 +63,7 @@ A fixed set of words is `type = "choice"` with `choices = {...}` on the arg, no 
 
 ## PERMS
 2^n bitfield, never change the values. Read via `PERMS.of(userId)`; `test` passes on ANY shared bit.
+`of` ORs the hardcoded table with the saved `Admin`/`Moderator` flags `/rank` sets (in-game, data loaded only).
 Gated three times, keep all: the RF (BOTH ids, autocomplete enumerates players and assets),
 loadCommand (the effective sub perms), entityEditRF (calls ANY method on ANY entity).
 

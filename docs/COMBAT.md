@@ -112,7 +112,7 @@ The few numbers every fighter shares. Code is the truth: change it there, then h
 | what | value | where |
 |---|---|---|
 | parry | window 0.2, cd 1.2, refunded on success | HumObjClient `parryWindow`, HumObj |
-| guard press | locks attacks 0.4, guards 0.2 past the window | HumObj `ChangeBlocking` / `isBlock` |
+| guard press | locks attacks 0.4 (weapon cfg swings ½·(windup − 0.40) sooner, past the parry window, ending the block frames: trial), guards 0.2 past the window | HumObj `ChangeBlocking` / `isBlock`, WepBase `guardLead` |
 | parried attacker | stun 0.4 (0.3 on a Heavy row), attack lock 0.4 | `resolveParry` |
 | dodge | 0.3 i-frames, 0.16 after a dashcancel, ±0.1 by movement | HumObj `Dash` / `isDodge` |
 | after a dash | guard gated 0.3, attacks ~0.2 | HumObj `canBlock` / `canAttack` |

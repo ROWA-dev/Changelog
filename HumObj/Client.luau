@@ -57,6 +57,7 @@ export type myself = baseClass.entity & {
 
 	timeStunned:	 number,
 	_hyperUntil:     number,
+	_animTs:         number?, -- the timeScale the move anim runs at, nil = 1 (CombatAction.retime)
 	_lastAttack:     number,
 	_numClimb:       number,
 	_dashForce:		 LinearVelocity,
@@ -548,8 +549,7 @@ end
 
 local sea = require(repliStore:WaitForChild("Modules"):WaitForChild("sea"))
 function module:isSwimming(): boolean
-	local p = self.HRootPart.Position
-	return p.Y <= sea.height(p.X, p.Z) + 1
+	return sea.afloat(self.HRootPart.Position)
 end
 
 function module.canDash(self:myself, offset:number?): boolean
@@ -708,6 +708,7 @@ end
 
 function module.PlayTrack(self:myself, track:AnimationTrack, fadeT:number?, weight:number?, speed:number?)
 	local timeScale = self.timeScale.Value
+	self._animTs = if timeScale == 1 then nil else timeScale
 	return track:Play((fadeT or 0.1) / timeScale, weight, (speed or 1) * timeScale)
 end
 

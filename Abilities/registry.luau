@@ -72,6 +72,7 @@ local abilityList:list = {
 	[60] = manifold.EarthStab,
 	[61] = manifold.Terralift,
 	[62] = manifold.RifleVolley,
+	[63] = manifold.Raijin,
 }
 table.freeze(abilityList)
 
@@ -217,6 +218,11 @@ local abilityMeta: {[ModuleScript]: meta} = {
 	[manifold.Lightning] = {
 		desc = "Call a bolt down on a target's position.",
 		req = { lightning = 6 },
+	},
+	[manifold.Raijin] = {
+		desc = "Hold to pour blue lightning into whoever you face. A tap still streams briefly; the longer you hold, the faster it drinks mana.",
+		req = { lightning = 10 },
+		tier = DraftTiers.ULTIMATE,
 	},
 	[manifold.Tendrils] = {
 		desc = "Blood tendrils grab, hoist and break a target.",

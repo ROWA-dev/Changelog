@@ -5,6 +5,7 @@
     ROWA/Destruction_Stable/
       Destruction         public API: Sphere, Sphere_Fast, Cylinder, Ellipsoid, OBB, Grab; original(frag) -> the part it was cut from;
                           mend(pos, r, t) repairs what is nearby if kept up for t seconds (Healing).
+                          broadFace(hit, normal, pos, from, rad): a ray that caught a plate's side or a lip -> the broad face to crater (knock, Mace heavy).
                           onLost(fn): a boat's owner is handed each part leaving it; occupied(cf, size): an entity is in that box.
                           `plr` is ignored everywhere; kept so ~40 callers didn't change
         Carve             THE carve engine + the four shapes
@@ -56,6 +57,8 @@ Blocks under minSz are decided by their centre, so misclassified volume scales w
 
 ## Gotchas
 - `velo` is studs per SECOND, not a direction. See the header of Destruction.
+- A flat crater passes `skin` (Ellipsoid/OBB/Cylinder: hit normal * depth): each part loses at most depth under the faces its centre sees, never where another carved part rests. Without it the crater's width is its depth in any part at 90° (the wall's floor).
+  Faces across the hit are measured on the ORIGINAL, so a neighbour loses one layer until regen; the hit face itself deepens per hit. To reach a wall or ground beside it, the shape needs height in front of the face (Huozai, Mace heavy), and only depth behind it, or it reaches through thin floors.
 - Unanchored parts are carvable only if tagged `breakable` (the part or its direct parent). Stars tag
   theirs while down. The flood fill never sees loose parts, so a fallen thing never holds anything up.
   DestHitbox also skips characters and `nodestroy`, so a `nodestroy` part never holds anything up either.
@@ -82,4 +85,4 @@ Blocks under minSz are decided by their centre, so misclassified volume scales w
   would send every piece to every client.
 - Fragments copy the base's CURRENT Material/Color, so a part under a temporary look (Modules/partFx, e.g. frozen)
   hands it on; `partFx.inherit` makes them restore with the base instead of staying that way until regen.
-  OBB's last arg `fx` throws the debris in that look instead (Huozai: charred rubble), ~20 bytes per carved part.
+  OBB's `fx` arg throws the debris in that look instead (Huozai: charred rubble), ~20 bytes per carved part.

@@ -108,7 +108,6 @@ local ROCKET_CFG = table.freeze({
 	-- a RATE, not a per-frame nudge, so it flies the same at 30 and 144fps.
 	steer       = 3.75,
 	dmgTbl      = CONTACT,
-	-- the stuck shove: ~18 studs eased to a stop, clear of the blast. force*5 stays under knockBreakStuff's 60, so it never smashes walls.
 	knockbackForce = 16,
 	knockbackTime  = 0.7,
 	knockbackDecay = 0.7,

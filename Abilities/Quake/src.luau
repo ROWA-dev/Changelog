@@ -97,7 +97,7 @@ local function useFunc(this:myself)
 	end
 
 	this:useMana()
-	this:triggerCD(cooldownID, 15)
+	this:triggerCD(cooldownID, 24)
 	fireVFX("quake", 2, char)
 
 	-- the grab: the first body the fist lands on hangs there through the hold

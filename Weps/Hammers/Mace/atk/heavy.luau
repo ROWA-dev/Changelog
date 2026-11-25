@@ -107,13 +107,16 @@ return function(this:wepBase.myself&any): wepBase.atkResult
 			plr = humObj.plrObj.plr
 		end		
 		
-		local velo = hurtbox.CFrame.LookVector*100-- + Vector3.new(0,100,0)
+		local velo = hurtbox.CFrame.LookVector*100
+		-- the ray caught a step's side or a lip: slam the top it borders. Only an up-facing one, so a thin wall's top stays a top
+		local surf, at = destruction.broadFace(down, norm, endp, hurtbox.Position, 9)
+		if surf.Y > 0.7 then norm, endp = surf, at end
 		
-		local destructionSize = Vector3.new(18,18,3)
-		local offst = hurtbox.CFrame.LookVector*10 --+ Vector3.new(0,2,0)
+		local offst = hurtbox.CFrame.LookVector*10
 		local effectPos = endp + offst
 		game.ReplicatedStorage.RemoteEvents.VFX:FireAllClients("windySmash", effectPos)
-		destruction.Ellipsoid(plr, CFrame.new(effectPos, effectPos + norm), destructionSize, 3, velo)
+		-- r9 disc, 1 under the ground to 9 up: a 1 stud plane off the ground and off any wall it reaches
+		destruction.Cylinder(plr, effectPos - norm, norm, 10, 9, 3, velo, nil, norm)
 	end
 	
 

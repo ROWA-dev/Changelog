@@ -11,6 +11,7 @@ local weaponBase = require(game.ServerStorage.ROWA.Weps.WepBase.types)
 local baseClass  = require(classes.HumObjClient)
 local replIds    = require(classes.HumObjClient.replIds) -- THE wire ids. SINGLE SOURCE, shared with the client, same deal as KNOCK_HP.
 local S2C, C2S   = replIds.S2C, replIds.C2S
+local parkourSfx = require(game.ReplicatedStorage:WaitForChild("VFXQuiver"):WaitForChild("parkour")) -- on the server it relays CharController's sounds to everyone else in earshot
 
 local DmgUtils      = require(game.ServerScriptService.Utils.DmgUtils)
 local dmgRecord     = require(script.damageRecord)
@@ -55,6 +56,7 @@ export type myself = baseClass.myself & {
 	-- LAZY card knob (Second Heart): health to stay standing at, spent by Damage on the hit that would knock you down.
 	secondHeart: number?,
 	canAtkThreshold: number,
+	_guardLock: number?,
 	_fakeAt: number?, -- start of its latest fake (a feint, a whiff): after a parry, sharedFeintWait holds its next hit back
 	_parryLandedAt: number?, -- its latest landed parry: FAKE counts from it (sharedFeintWait)
 	dodgeThreshold: number,
@@ -66,7 +68,7 @@ export type myself = baseClass.myself & {
 	-- Methods
 	HandleAttack: (self:myself, attack:atkTyp, atkSource:any?) -> number,
 
-	canAttack: (self: myself) -> boolean,
+	canAttack: (self: myself, lead: number?) -> boolean,
 	canCounter: (self: myself, t: number?) -> boolean,
 	canBlock:  (self: myself) -> boolean,
 	isParry: (self: myself, atk:atkTyp?) -> boolean,
@@ -917,15 +919,18 @@ function module.isBlock(self:myself, atk:atkTyp?)
 	return guarding
 end
 
-function module.canAttack(self:myself)
+function module.canAttack(self:myself, lead: number?)
 	local now = tick()
 	local lastDashed = math.min(self.cooldowns:lastUsedAt("dash")+0.2, self._lastDashed + 0.3/self.timeScale.Value)
+	local threshold = self.canAtkThreshold
+	-- a slow swing (WepBase guardLead) leaves a guard press's lock `lead` sooner, never inside the parry window
+	if lead and threshold == self._guardLock and not self:isParry() then threshold -= lead/self.timeScale.Value end
 
 	return (
 		not self:inStun() -- cant attack in stun
 			and not self:isKnocked() -- cant attack on the floor. rowa1 gated its whole input handler on this.
 			and now > lastDashed
-			and now > self.canAtkThreshold
+			and now > threshold
 	)
 end
 
@@ -1217,7 +1222,9 @@ function module.ChangeBlocking(self:myself&any, setTo:boolean): boolean									
 	end
 	self.blocking.Value = setTo
 	if setTo == true then
-		self.canAtkThreshold = math.max(self.canAtkThreshold, tick()+0.4/self.timeScale.Value)
+		local lock = tick()+0.4/self.timeScale.Value
+		self._guardLock = lock
+		self.canAtkThreshold = math.max(self.canAtkThreshold, lock)
 	end
 
 	local wep:weaponBase.myself = self.wielding_weapon
@@ -1386,6 +1393,11 @@ function module.initReplicateServer(self:myself, remoteEvent:RemoteEvent, plr:Pl
 			self.sliding.Value = value
 			-- extra = crouching: hides name + health bar, any sliding edge restores it
 			self.Hum.DisplayDistanceType = if value and extra then Enum.HumanoidDisplayDistanceType.None else Enum.HumanoidDisplayDistanceType.Viewer
+			-- its ground slide sound, off this edge for free (its client plays its own). a crouch is no slide
+			if not (value and extra) then parkourSfx(self.HRootPart, "groundslide", value == true, plr) end
+		elseif id == C2S.parkour then
+			-- a sound its client already played (value = name, extra = loop on/off)
+			if typeof(value) == "string" and (extra == nil or typeof(extra) == "boolean") then parkourSfx(self.HRootPart, value, extra, plr) end
 		end
 	end
 end
