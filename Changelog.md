@@ -3,6 +3,199 @@ For any contributors wanting to help push changes faster, check the [guidelines]
 
 # Changelog
 
+## 1.32.0 - Too Lazy To List
+
+### Added ✅
+- New lightning/flame card: Fulgurite (4 ltn, 4 flm)
+  - Your lightning hits set people on fire now, harder hits burn longer 🔥⚡
+- New admin command: /god
+
+### Changes 🛠️
+- Decreased Earth Stab damage (22 -> 20)
+- Decreased Earth Stab posture multiplier (3x -> 2x)
+- Quake, Smash uppercut and Stronger Left are easier to parry (-0.04s -> +0.04s)
+- Increased Raijin parry window (+0.1s -> +0.2s)
+- Raijin zaps don't stun anymore
+- Freeze has hyper armor at the end of its windup
+- Getting parried with Blight now stuns you (1s)
+- Jolt Kick, Strong Left and Stronger Left stop lunging when parried
+  - No more sliding out of the punish 🫵
+- Cero can't tunnel through thick stuff anymore (stops after 10 studs of solid)
+- Your combat timer restarts when you get hit
+- Tap the combatants skull to see names on mobile
+- Air said "alot of small balancing im too lazy to list" so these are the ones I found 😤
+
+<br><sub>2026-11-29</sub>
+
+## 1.31.0 - Raijin
+
+### Added ✅
+- New lightning ability: Raijin (10 ltn)
+  - Hold to pour blue lightning into whoever you're facing. The longer you hold, the faster it eats your mana
+  - Air didn't put this one in the notes 💀
+- Vaulting, climbing and sliding make sounds now
+
+### Changes 🛠️
+- Vaulting and climbing feel smoother and more consistent
+- Increased Quake cooldown (15s -> 24s)
+- Umbrage grabs its target now and the dive carries you both forward
+- Some terrain destruction changes (Mace heavy, Huozai)
+
+<br><sub>2026-11-24</sub>
+
+## 1.30.1 - Light Weapon Nerf
+
+### Added ✅
+- New Rating tab in settings shows your fight history
+  - A new rating system is coming to replace elo
+- The sea has a mesh now 🌊
+
+### Changes 🛠️
+- Increased light and medium weapon M1 wind ups (+0.02s)
+  - Fist, Vise, Canine, Dagger (0.38s -> 0.40s)
+  - Rah, Rapier, Sumiya Needle, Katana (0.40s -> 0.42s)
+  - Bo Staff (0.42s -> 0.44s)
+  - Claymore, Sword (0.44s -> 0.46s)
+  - Scimitar, Spear (0.46s -> 0.48s)
+  - Heavy weapons' M1s didn't change
+- Some aerial/sprint attacks now wind up as slow as their M1s (Claymore, Spear, Executer, Hammer, Mace, Slayer, great axes)
+- Every weapon uses the same M1 combo reset rule now
+- Decreased Fist heavy damage (19 -> 18)
+- Huge code cleanup (the diff is scary)
+
+<br><sub>2026-11-16</sub>
+
+## 1.30.0 - Creation
+
+### Added ✅
+- New creation ability: Rifle Volley (6 crt)
+  - Summon a wall of rifles that lock on and shoot one after another 🔫
+- New fortitude card: Second Heart (10 ftd, needs Fortitude)
+  - Once per life, the hit that would knock you down leaves you standing at 10 hp. Executions still kill
+- Cool new realistic sparks on parries, Splinter Guard, bullets hitting walls, etc
+- New admin commands: mimic and watch
+  - Strictly for content purposes 🎥
+
+### Changes 🛠️
+- RPG rocket sticks into whoever it hits, shoves them, then blows up 1s later
+  - Point blank RPG won't blow you up anymore
+  - Sticking into a block breaks guard
+- Umbrage is a bit easier to parry
+
+<br><sub>2026-11-14</sub>
+
+## 1.29.0 - Flying Dirt
+
+### Added ✅
+- New earth ability: Terralift (10 ert)
+  - Bite a 40 stud ball out of the ground and fly it around for a minute. Does no damage, it's just tuff
+- You can rename your slot in Settings > Slot
+- Player list shows when someone can't chat
+
+### Changes 🛠️
+- Bleed, burn and shock keep people in combat now and count towards kill credit
+- Increased Lightning parry window (+0.1s)
+- Removed Sumiya Needle heavy's second hit (less endlag)
+- Scimitar heavy is easier to dodge (-0.08s -> -0.06s)
+- Slayer heavy has a windup effect
+- Cleaned code
+
+<br><sub>2026-11-12</sub>
+
+## 1.28.3 - Light Weapons
+
+### Added ✅
+- New Sumiya Needle heavy attack 🎣
+- Daggers share a running heavy attack
+
+### Changes 🛠️
+- Earth Stab has a tiny windup effect
+- Swimming resets your climbs
+- Blocking can't stop hits from behind during the parry end frames anymore
+- Adjusted Dagger and Canine M1 animations
+
+<br><sub>2026-11-07</sub>
+
+## 1.28.2 - Sword Got A Heavy
+
+### Added ✅
+- New Sword heavy attack (16 dmg, 8s cooldown)
+
+### Changes 🛠️
+- Increased Lion Fall stance (0.4s -> 0.5s), same as the other counters now
+- Decreased Toshi Counter mana cost (20 -> 10)
+- Toshi Counter glows while active and steps in if the attacker is far away
+- Frenzied Form doesn't work on true stunned (guard broken) people anymore
+- Decreased Frenzied Form posture downside (-20 -> -15)
+- Increased Scimitar whiff crit cooldown (4s -> 6s)
+- Scimitar heavy is easier to dodge (-0.1s -> -0.08s)
+- Drop Kick is a bit easier to parry (+0.04s)
+- Fixed Underdog breaking against things without a humanoid (like the train 🚂)
+
+<br><sub>2026-10-23</sub>
+
+## 1.28.1 - Counters Were WAY Too Overpowered
+
+### Changes 🛠️
+- All counters have a 20s cooldown now, cut in half to 10s if you land one
+- Increased all counter wind ups (0.1s -> 0.2s)
+  - You can't react with them anymore, you actually have to predict 🔮
+- Prediction gives you a small white highlight while it's active
+- Getting hit by Smash's uppercut guarantees the slam
+- Quick Step turns off if you M1 (no more going invisible during your windup)
+
+<br><sub>2026-10-19</sub>
+
+## 1.28.0 - Pointy Dirt
+
+### Added ✅
+- New earth ability: Earth Stab (4 ert)
+  - A rupture burrows to your target and a spike erupts under them
+- Scimitar has a two part heavy now (12 dmg each, press it twice)
+- Healing can repair destruction now
+- The train has cool sounds
+
+### Changes 🛠️
+- Boulder Kick soft-locks onto targets (30° cone)
+- Decreased Boulder Kick wind up (0.1s faster)
+- Boulder Kick digs a shallower hole so people stop falling in
+- Decreased Boulder Kick requirement (4 ert -> 3 ert)
+- Blood Chain applies bleed on hit (4s)
+- Balance doesn't need an effect on you to cast anymore
+- Mobile players are harder to parry (-0.1s) :)
+
+<br><sub>2026-10-16</sub>
+
+## 1.27.0 - Choo Choo
+
+### Added ✅
+- New train station on the main map 🚂
+- New light/dark ability: Balance (6 lgt, 6 drk)
+  - Splits the time left on effects and the posture evenly between you and everyone you're fighting, and borrows a random card from one of them for a minute
+- Crouching hides your name and health bar 🥷
+
+### Changes 🛠️
+- Cero's charge sound is a bit faster
+
+<br><sub>2026-10-13</sub>
+
+## 1.26.1 - 💊💊💊
+
+### Added ✅
+- New emote: Chess ♟️
+- Boss bar fades out when the boss dies
+- New sprint animations for Bo Staff and Stark Axe
+
+### Changes 🛠️
+- Blood Chain can't be feinted anymore
+- Decreased Blood Chain hop (14 -> 13)
+- A missed Blood Chain costs the full cooldown now (2s -> 12s)
+- Decreased Six Eyes knockdown recovery multiplier (3x -> 2x)
+- Something changed in Boulder Kick
+  - Air doesn't know what changed either 💀
+
+<br><sub>2026-10-11</sub>
+
 ## 1.26.0 - A Sock Of A Pond
 
 ### Added ✅
