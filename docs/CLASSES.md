@@ -69,6 +69,7 @@ Adds the state both sides need to read/predict.
     with the side weapon instead of needing a connection),
     dmgRecord, cards, ragdoll, statusEffects, grab,
     knockedHp (LAZY, nil unless currently knocked down -- see 3.5),
+    god (LAZY, /god: :Damage takes no health; :Die and Health = 0 still kill),
     hurtboxSize (AdditiveValue), HurtBox (BasePart, cloned from script.hurtbox
     and welded to HRootPart), isDead,
     healthHeal (AdditiveValue, 1 -- UPRIGHT health regen multiplier, server

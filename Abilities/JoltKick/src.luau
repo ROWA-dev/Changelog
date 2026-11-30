@@ -132,16 +132,18 @@ local function useFunc(this:myself)
 
 	joltBurst(hurtbox)
 
+	local parried = false
 	if connected.isActive == true then
 		local attack = this:makeAtk(JOLT, connected, hurtbox.CFrame.LookVector)
 		attack.knockback = this:knockback(attack.atkDir * 14, 0.2, false, -1)
 		this:executeAttack(attack)
+		parried = attack:isParried()
 	end
 
 	unpin()
 
-	-- bodyForce scales by 5 internally, so this is a power-40 lunge.
-	this:bodyForce(Vector3.new(0, 0, -8), 0.2, true)
+	-- bodyForce scales by 5 internally, so this is a power-40 lunge. skipped on a parry, or it launches them out of the punish.
+	if not parried then this:bodyForce(Vector3.new(0, 0, -8), 0.2, true) end
 	this:endLag(0.2)
 end
 

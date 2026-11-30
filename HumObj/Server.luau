@@ -55,6 +55,8 @@ export type myself = baseClass.myself & {
 	slowMult: number?,
 	-- LAZY card knob (Second Heart): health to stay standing at, spent by Damage on the hit that would knock you down.
 	secondHeart: number?,
+	-- LAZY (/god): health never drops; Die and Health = 0 writes still kill.
+	god: true?,
 	canAtkThreshold: number,
 	_guardLock: number?,
 	_fakeAt: number?, -- start of its latest fake (a feint, a whiff): after a parry, sharedFeintWait holds its next hit back
@@ -1075,6 +1077,7 @@ function module.Damage(self:myself&any, amt:number, source:any?)
 	if amt <= 0 or self.isDead then
 		return baseClass.Damage(self, amt)
 	end
+	if self.god then return end
 
 	local hum = self.Hum
 	if self:isKnocked() then
@@ -1398,6 +1401,10 @@ function module.initReplicateServer(self:myself, remoteEvent:RemoteEvent, plr:Pl
 		elseif id == C2S.parkour then
 			-- a sound its client already played (value = name, extra = loop on/off)
 			if typeof(value) == "string" and (extra == nil or typeof(extra) == "boolean") then parkourSfx(self.HRootPart, value, extra, plr) end
+		elseif id == C2S.rope then
+			require(game.ReplicatedStorage.Modules.Rope).book(self, value, extra) -- validates
+		elseif id == C2S.ropeUp then
+			require(game.ReplicatedStorage.Modules.Rope).climb(self, value) -- validates
 		end
 	end
 end

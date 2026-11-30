@@ -62,7 +62,7 @@ local function useFunc(this:myself)
 	
 	this:useMana()
 	this:triggerCD(cooldownID, 6, true)
-	this:bodyForce(root.CFrame.LookVector*6, 0.2)
+	local lunge = this:bodyForce(root.CFrame.LookVector*6, 0.2)
 	
 	if anim then
 		anim:AdjustSpeed(1.2)
@@ -120,6 +120,8 @@ local function useFunc(this:myself)
 		this:executeAttack(attack)
 		if attack:isHit() then
 			attack.enemyEntity.ragdoll:ragdoll(60, true, attack.atkDir*10)
+		elseif attack:isParried() then
+			lunge:destroy() -- else the parried lunge carries them out of the punish
 		end
 	end
 	

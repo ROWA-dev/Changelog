@@ -328,6 +328,12 @@ local cardList:clType = {
 		req = { fortitude = 10, card = 14 }, -- Fortitude
 		tier = DraftTiers.ULTIMATE,
 	},
+	[45] = {
+		name = "Fulgurite",
+		desc = "your lightning hits set enemies on fire, harder hits burn longer",
+		module = manifold.Fulgurite,
+		req = { lightning = 4, flame = 4 },
+	},
 }
 table.freeze(cardList)
 

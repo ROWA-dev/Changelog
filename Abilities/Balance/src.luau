@@ -56,7 +56,7 @@ local function useFunc(this:myself)
 
 	this:triggerCD(cooldownID, CD)
 	this:useMana()
-	--fireVFX("scaleAnim",humObj.Hum)
+	--fireVFX("balanceScale",humObj.Hum)
 	local n = #enemies + 1
 	for key, e in effects.activeEffects do
 		local left = leftOf(e)

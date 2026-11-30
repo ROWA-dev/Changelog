@@ -28,7 +28,7 @@ local UCUT = {
 	dmg      = 10,
 	stun     = 1,
 	posMult  = 3,
-	parryH   = -0.04,
+	parryH   = 0.04,
 	-- 0.8s FLAT ragdoll (no ground check) so they flop through the launch; the hang is topped up at the pin, see HOLD.
 	onHit    = function(attack)
 		hitSfx(attack.enemyEntity.HRootPart, "kick1")

@@ -2,7 +2,7 @@
 -- Freeze - slam the ground and send a line of ice erupting forward: two spikes a step across seven steps, each laying its own sheet of ground ice.
 local baseClass = require(script.Parent.AbilityBase)
 -- MassFreeze subclasses this and overrides the statics below.
-export type myself = baseClass.myself & { cdId: string, cd: number, maxVictims: number, steps: number, crown: number? }
+export type myself = baseClass.myself & { cdId: string, cd: number, maxVictims: number, steps: number, crown: number?, hyperArmour: number }
 type humObj = baseClass.humObj
 
 local module = {
@@ -12,6 +12,7 @@ local module = {
 	maxVictims = 5, -- caps how many the line can catch
 	steps = 7,
 	crown = nil :: number?, -- spikes ringing a spire where the line ends
+	hyperArmour = 0.26, -- the m1 rule: 0.72 windup past the unarmoured 0.46
 }
 module.__tostring = baseClass.__tostring
 module.__index = module
@@ -142,7 +143,7 @@ local function useFunc(this:myself)
 		layIce(castHit.Position, castHit.Normal, 9, castHit.Instance :: BasePart)
 	end
 
-	if this:feintWait(0.45) then return cleanup() end
+	if this:feintWait(0.45, this:armourTail(this.hyperArmour)) then return cleanup() end
 	humObj.walkSpeed:RemoveMod(SLOW_KEY)
 
 	-- measured off the root ONCE: the line does not re-aim, so turning mid-cast does not bend it.
@@ -185,7 +186,7 @@ local function useFunc(this:myself)
 				this:executeAttack(attack)
 
 				if attack:isHit() then
-					attack.enemyEntity.statusEffects:apply(statusEffects.Freeze, 4, FREEZE_FILL)
+					attack.enemyEntity.statusEffects:apply(statusEffects.Freeze, nil, FREEZE_FILL)
 				else
 					-- shatter the spike on any defended result
 					fireVFX("iceSpike", 1, spikeId)

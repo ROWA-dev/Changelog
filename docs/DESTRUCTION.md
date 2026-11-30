@@ -5,6 +5,7 @@
     ROWA/Destruction_Stable/
       Destruction         public API: Sphere, Sphere_Fast, Cylinder, Ellipsoid, OBB, Grab; original(frag) -> the part it was cut from;
                           mend(pos, r, t) repairs what is nearby if kept up for t seconds (Healing).
+                          reach(pos, dir, length, budget): a lane carve's length, stopped `budget` into the first solid run thicker than that (Cero).
                           broadFace(hit, normal, pos, from, rad): a ray that caught a plate's side or a lip -> the broad face to crater (knock, Mace heavy).
                           onLost(fn): a boat's owner is handed each part leaving it; occupied(cf, size): an entity is in that box.
                           `plr` is ignored everywhere; kept so ~40 callers didn't change

@@ -90,6 +90,8 @@ this fire per second per player". That question alone kills most designs.
   wakes at the deadline the client is counting to, notices time is left,
   and re-sends the remainder -- so the correction always lands on exactly
   the frame the client needed it, at one packet per TTL per enemy.
+  The client restarts its countdown on its own health drop mid-fight
+  (`COMBAT_TTL`, HumObjClient), so the correction is only the fallback.
   ONLY THE MODEL GOES DOWN. Health, name and position are read off the
   Model, which is already replicated. Posture is owner-only. Client-side `combatDeadline`
   is ONE float (the max), not a per-enemy table, because combat ends when
@@ -178,6 +180,8 @@ this fire per second per player". That question alone kills most designs.
   On a train car the pose is car-relative + the car's base, and the server
   welds the hurtbox to that base (`Weld.C0`): standing on a moving train
   sends nothing too, and each peer draws the rider on its own car.
+  Hanging on a rope (hurtbox attribute `rope`) sends nothing either: the
+  server's rope sim writes the hurtbox, and the owner follows it like a peer.
   Inbound, peers anchor the other player's HRP and lerp it at
   `alpha = 1 - exp(-20*dt)`, the framerate-independent form of a
   per-frame lerp, computed ONCE per frame because dt is loop-invariant.
@@ -230,7 +234,8 @@ this fire per second per player". That question alone kills most designs.
   is longer because it also makes a TextService call.
   The Rating tab (C2S.RequestRatingInfo) is the same pull, but sends the
   raw history buffer (<= 1.1 KB): Modules/rating is pure, so the client
-  decodes it and resolves opponent names itself.
+  decodes it and resolves opponent names itself. The board rides along as one
+  buffer, 10 B a player.
   Same instinct in processXp: MIN_SHARE 0.05 means chip damage earns
   nothing, which "also saves a packet, since giveExp applyPatches".
 

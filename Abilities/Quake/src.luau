@@ -30,7 +30,7 @@ local PUNCH = table.freeze({
 	dmg      = 10,
 	stun     = 1,
 	posMult  = 2,
-	parryH   = -0.04,
+	parryH   = 0.04,
 	onHit    = function(attack)
 		hitSfx(attack.enemyEntity.HRootPart, "HeavyHit")
 	end,
@@ -42,6 +42,7 @@ local QUAKE = table.freeze({
 	dmg      = 40,
 	stun     = 1,
 	posMult  = 4,
+	parryH   = 0.04,
 	onHit    = function(attack)
 		hitSfx(attack.enemyEntity.HRootPart, "HitCrush")
 		-- a long CAP, ended by landing

@@ -55,6 +55,7 @@ On CombatAction:
 - `canTriggerCD` / `triggerCD` — cooldowns, plus the hotbar slot forward
 - `scaledTime` / `atkWait` / `endLag`
 - `feintWait` / `windup` — the cancellable windup
+- `armourTail(t)` — feintWait loopCb, hyper armours the windup's last `t` secs
 - `chargeWait` — hold-to-charge, runs *after* the commit
 - `channelBreak` — the interrupt check for sustained actions
 - `sweep` — active frames over `:hitbox`

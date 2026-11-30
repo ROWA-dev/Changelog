@@ -36,6 +36,7 @@ local BLIGHT = {
 	dmg      = 5,
 	stun     = 0.4,
 	posMult  = 1,
+	stunMeOnParried = 1,
 	onHit    = function(attack)
 		attack.enemyEntity.statusEffects:apply(statusEffects.Blind, BLIND_TIME)
 	end,

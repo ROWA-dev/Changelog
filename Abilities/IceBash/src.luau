@@ -80,7 +80,7 @@ local function useFunc(this:myself)
 			-- flat 0.8s: (60, false) would never end
 			attack.enemyEntity.ragdoll:ragdoll(0.8, false, attack.atkDir * 8)
 			-- 3 of 10: the setup, never a freeze alone
-			attack.enemyEntity.statusEffects:apply(statusEffects.Freeze, 4, 3)
+			attack.enemyEntity.statusEffects:apply(statusEffects.Freeze, nil, 3)
 		end
 	end
 

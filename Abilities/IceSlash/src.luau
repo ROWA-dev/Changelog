@@ -61,7 +61,7 @@ local CRESCENT = table.freeze({
 	onHit = function(proj, attack)
 		if attack:isHit() then
 			attack.enemyEntity.statusEffects:apply(
-				statusEffects.Freeze, 4, FREEZE_FILL)
+				statusEffects.Freeze, nil, FREEZE_FILL)
 			--- a 60s CAP that stopOnGround ends when they land.
 			attack.enemyEntity.ragdoll:ragdoll(60, true, attack.atkDir * 8)
 			--- NO iceShatter here: the death carries `hitBody` now, so iceSlashProj plays that same shatter itself, where the server stopped.

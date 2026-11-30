@@ -59,7 +59,7 @@ local SHARD = table.freeze({
 		if attack:isHit() then
 			--- rides the end packet, so the drawn shard sticks in them
 			proj.target = enemy
-			enemy.statusEffects:apply(statusEffects.Freeze, 4, FREEZE_FILL)
+			enemy.statusEffects:apply(statusEffects.Freeze, nil, FREEZE_FILL)
 			--- a long CAP ended by the ground check, not a 60s ragdoll
 			enemy.ragdoll:ragdoll(60, true, proj.dir * 8)
 		elseif attack:isParried() then

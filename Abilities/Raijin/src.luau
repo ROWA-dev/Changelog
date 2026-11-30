@@ -28,9 +28,9 @@ local ZAP = {
 	weight   = dmgUtils.weighEnum.Light,
 	type     = dmgUtils.dmgFlags.lightning,
 	dmg      = 4,
-	stun     = 0.1,
+	stun     = 0,
 	posMult  = 0.5,
-	parryH   = 0.1,
+	parryH   = 0.2,
 	stunMeOnParried = 0,
 }
 

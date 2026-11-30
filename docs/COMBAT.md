@@ -121,6 +121,7 @@ The few numbers every fighter shares. Code is the truth: change it there, then h
 | posture | 80, 2/s, break = 1.6 true stun + 1.9 stun | HumObjClient, HumObj `GuardBreak` |
 | mana | 100, regen `3·(1−fill)³`, weapon hit +dmg/4 | HumObjClient `manaCurve` |
 | health | 0.5/s, knocked at ≤ 5, 20 more to finish | HumObj, HumObjClient `KNOCK_HP` |
+| combat tag | 60 per enemy, refreshed by each hit taken | HumObjClient `COMBAT_TTL` |
 | wall smash | real force ≥ 60 (authored 12) | `Knockback/knockBreakStuff` |
 | reaction | ~0.25 to see, ~0.3–0.45 to choose, + ping | HumanAI SKILL KNOBS |
 

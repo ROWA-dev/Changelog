@@ -26,7 +26,7 @@ local function useFunc(this: myself)
 	effects:apply(effects.Imbue, math.huge)
 end
 
--- putting it out skips use(), whose 20 mana gate would trap anyone between Imbue's FLOOR and 20; the shared CD stops UseAbility's retry relighting it
+-- putting it out skips use(), whose manaCost gate would trap anyone below it once manaCostMult lifts it past Imbue's FLOOR; the shared CD stops UseAbility's retry relighting it
 function module.use(self: myself)
 	local effects = self._humObj.statusEffects
 	if effects:get(effects.Imbue) == nil then return baseClass.use(self, useFunc) end

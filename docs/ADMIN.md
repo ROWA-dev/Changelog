@@ -23,7 +23,7 @@ Started by ServerScriptService/Core. The Discord bridge (Init/SERVERS) also call
       desc  = "kill things",
       args  = { { type = "selector", name = "targets", desc = "who", default = "@s" } },
       perms = PERMS.MOD,
-      module = script.health, -- kill/heal/damage share it via ctx.commandName
+      module = script.health, -- kill/heal/damage/health share it via ctx.commandName
     }
 
 Args are NAMED: `args.targets`, never `params[1]`.

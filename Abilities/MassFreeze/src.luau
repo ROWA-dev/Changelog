@@ -11,6 +11,7 @@ local module = {
 	maxVictims = math.huge,
 	steps = 6,
 	crown = 8,
+	hyperArmour = 0, -- Freeze's only
 }
 module.__tostring = baseClass.__tostring
 module.__index = module

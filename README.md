@@ -1,7 +1,4 @@
-# small qol
-vaulting and climbing feel better now and more consistant
-and has some sounds
+# some balancing
+new card Fulgurite
 
-quake cd 15 -> 24
-
-some terrain destruction changes
+and alot of small balancing im too lazy to list

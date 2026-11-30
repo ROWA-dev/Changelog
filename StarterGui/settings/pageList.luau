@@ -17,10 +17,11 @@ function pageList.place(self: pageList, g: any)
 	g.Parent = self.list
 end
 
-function pageList.header(self: pageList, text: string)
+function pageList.header(self: pageList, text: string): any
 	local h = self.headT:Clone()
 	h.title.Text = text
 	self:place(h)
+	return h
 end
 
 function pageList.row(self: pageList, key: string, val: string): any

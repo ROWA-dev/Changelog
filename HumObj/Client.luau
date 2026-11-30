@@ -106,7 +106,7 @@ export type myself = baseClass.entity & {
 	-- WHO this client is fighting, IDENTITY ONLY: read health, posture, name and position straight off the Model, which is already replicated.
 	-- maps Model -> the Destroying connection that evicts it, so a DESPAWNED enemy leaves immediately; a KILLED one leaves on id 24 instead.
 	-- `combatDeadline` is ONE tick() stamp, not a per-enemy table: combat ends when the LAST entry expires, so only the maximum matters. 0 when out of combat.
-	-- !! built in new(), NOT initReplicateClient: onHumObjSetup fires before initReplicateClient, so anything binding off that signal would find these nil.
+	-- !! client-only, built in ClientClass.setupHumObj (the server never reads them), NOT initReplicateClient: onHumObjSetup fires before initReplicateClient.
 	combatants: { [Instance]: RBXScriptConnection }?,
 	combatDeadline: number,
 	onCombatChanged: Signal.Signal<Instance, boolean>?,
@@ -132,6 +132,9 @@ local module = {
 
 	-- at or below this health you are KNOCKED DOWN. Lives on the shared tier so the CLIENT can gate its own movement: Humanoid.Health already replicates, so both sides derive the same answer for zero wire cost and zero stored state. HumObj owns the mechanic, CLASSES 3.5.
 	KNOCK_HP = 5,
+
+	-- seconds a hit keeps you in combat. Shared tier so damageRecord and the client countdown read one number.
+	COMBAT_TTL = 60,
 
 	-- unmodded walkSpeed; CharController strips speed above it from backpedalling.
 	BASE_WALK = 13,
@@ -182,9 +185,6 @@ function module.new(hum: Humanoid):myself
 
 	self.onDash       = Signal.new()
 	self.onDashCancel = Signal.new()
-
-	self.combatants      = {}
-	self.onCombatChanged = Signal.new()
 
 	self._lastAttack = 0
 	self._numClimb = 2 -- full like landed: a body spawned standing never lands (CharController refills on Landed)
@@ -753,6 +753,13 @@ function module.initReplicateClient(self:myself, remoteEvent:RemoteEvent)
 		end
 		onCombatChanged:Fire(model, joined)
 	end
+
+	-- refreshes are silent on the wire, so a health drop mid-fight restarts the countdown locally.
+	local lastHp = self.Hum.Health
+	self:AddConnection(self.Hum.HealthChanged:Connect(function(hp: number)
+		if hp < lastHp and next(combatants) then self.combatDeadline = tick() + module.COMBAT_TTL end
+		lastHp = hp
+	end), "repl_combatHit")
 
 	for _, k in module.REPL_ADDITIVES do
 		(self :: any)[k]:initReplicateClient((S2C :: any)[k], remoteEvent)

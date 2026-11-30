@@ -91,7 +91,7 @@ local function useFunc(this:myself)
 				this:executeAttack(attack)
 				if attack:isHit() then
 					attack.enemyEntity.statusEffects:apply(
-						statusEffects.Freeze, 4, FREEZE_FILL)
+						statusEffects.Freeze, nil, FREEZE_FILL)
 				end
 			end)
 		end

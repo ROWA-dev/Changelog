@@ -312,7 +312,7 @@ Footguns, silent failures and "why is this not working" traps.
     on its bind + a RenderPriority.Last step that out-writes MouseBehavior and
     RotationType) rather than turning it off. Anything that needs the
     cursor back goes through `shiftLock.block(reason, true)`.
-  * PlayerModule is FORKED: `ControlModule/TouchJump` ignores JumpPower (CharController zeroes it every block/attack/stun, which hid the button), and `CameraModule/CameraInput.panWith` lets a touch sunk by a mobileUI button still pan. Re-apply if you ever replace PlayerModule.
+  * PlayerModule is FORKED: `ControlModule/TouchJump` ignores JumpPower and the Jumping state (CharController zeroes JumpPower every block/attack/stun, pilot disables Jumping to steer: both hid the button), and `CameraModule/CameraInput.panWith` lets a touch sunk by a mobileUI button still pan. Re-apply if you ever replace PlayerModule.
   * `stun` / `dodgeThreshold` / `canAtkThreshold` / `attackAt` / `_hyperUntil`
     are absolute `tick()` timestamps, not durations.
   * CLIENT `trueStun` USED TO BE PERMANENTLY 0. `:TrueStun` routes through

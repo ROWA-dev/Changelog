@@ -27,7 +27,7 @@ local STR_P2 = {
 	dmg      = 40,
 	stun     = 1.6,
 	posMult  = 3,
-	parryH   = -0.04,
+	parryH   = 0.04,
 	onHit    = function(attack, _source)
 		local eroot = attack.enemyEntity.HRootPart
 		fireVFX("strpunch", eroot)
@@ -92,7 +92,7 @@ local function useFunc(this:myself)
 	this:useMana()
 	this:triggerCD(cooldownID, 9, true)
 	-- bodyForce scales by 5 internally, so this is a power-40 lunge.
-	this:bodyForce(Vector3.new(0, 0, -8), 0.2, true)
+	local lunge = this:bodyForce(Vector3.new(0, 0, -8), 0.2, true)
 
 	if anim then anim:AdjustSpeed(1.1) end
 
@@ -127,6 +127,8 @@ local function useFunc(this:myself)
 		this:executeAttack(attack)
 		if attack:isHit() then
 			attack.enemyEntity.ragdoll:ragdoll(60, true, attack.atkDir * 12)
+		elseif attack:isParried() then
+			lunge:destroy() -- else the parried lunge carries them out of the punish
 		end
 	end
 

@@ -1,5 +1,5 @@
 --!strict
--- Cero - a wide beam cannon: 1.2s charge, then a fixed lane re-queried four times, carving a tunnel through the terrain.
+-- Cero - a wide beam cannon: 1.2s charge, then a fixed lane re-queried four times, carving a tunnel that thin walls can't stop but thick mass does.
 -- NOT a projectile, the hitbox never moves -- the ticks catch someone walking into the beam, they do not sweep it forward.
 local baseClass = require(script.Parent.AbilityBase)
 export type myself = baseClass.myself
@@ -37,6 +37,7 @@ local CERO = {
 local TICKS      = 4
 local TICK_RATE  = 0.1
 local BEAM_STEPS = 6
+local SOLID      = 10 -- studs of one solid mass the carve bores before stopping (Destruction.reach)
 -- 8 reveal beats x 0.15s
 local CHARGE_TIME = 1.2
 
@@ -93,8 +94,9 @@ local function useFunc(this:myself)
 	game.Debris:AddItem(fireSnd, 4)
 
 	-- ONE cylinder down the lane, and NO DEBRIS: a cero deletes a wall rather than shattering it, so only the flying chunks are suppressed. Unsupported geometry still falls.
-	Destruction.Cylinder(nil, origin + Vector3.new(0, 2, 0), forward,
-		12 * BEAM_STEPS, 8, 4.8, nil, true)
+	local lane = origin + Vector3.new(0, 2, 0)
+	Destruction.Cylinder(nil, lane, forward,
+		Destruction.reach(lane, forward, 12 * BEAM_STEPS, SOLID), 8, 4.8, nil, true)
 
 	for i = 1, BEAM_STEPS do
 		task.spawn(function()
